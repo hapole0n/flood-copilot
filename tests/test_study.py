@@ -32,6 +32,24 @@ def test_ranking_is_the_stored_one(case, size):
     assert now == [(p["node_id"], pytest.approx(p["risk_reduction_percent"], abs=0.11)) for p in stored]
 
 
+def test_the_old_model_gives_one_peak_for_every_size_of_storage(case):
+    why = hackathon_result()["why"]
+    assert [row["storage_mcm"] for row in why["by_storage"]] == [0.001, 1.0, 10.0, 50.0]
+    assert {row["peak_after_m3s"] for row in why["by_storage"]} == {301.0}
+    assert why["peak_is_cut_to_m3s"] * why["then_multiplied_by"] == pytest.approx(301, abs=1)
+    # In the hourly model 1000 m3 change nothing that can be seen.
+    network, storm = case
+    small = next(p for p in rank_places(network, storm, sizes=(0.001,)) if p.node_id == "bardo_kamieniec_reach")
+    assert small.peak_before[0] - small.peak_after[0] < 0.5
+
+
+def test_percentages_of_all_places_have_the_same_base(case):
+    places = rank_places(*case, sizes=(10.0, 50.0))
+    assert len({float(p.risk_of_the_river[0]) for p in places}) == 1
+    for p in places:
+        assert p.reduction_percent[0] == pytest.approx(100 * p.points_removed[0] / p.risk_of_the_river[0])
+
+
 def test_peaks_are_the_stored_ones(case):
     assert peaks_against_gauges(*case) == RESULTS["hourly_model"]["peaks_against_gauges"]
 

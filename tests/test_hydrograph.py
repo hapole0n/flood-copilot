@@ -7,6 +7,7 @@ from flood_decision.hydrograph import (
     SECONDS,
     RoutingParameters,
     best_release,
+    daily_means,
     hold_back,
     local_inflow,
     muskingum,
@@ -88,11 +89,17 @@ def test_the_river_loses_no_water(river):
     assert left <= came * (1 + 1e-9)
 
 
-def test_peaks_without_any_fitting_stay_within_a_quarter_of_the_gauges(river):
-    network, _, local = river
+def test_daily_means_of_a_known_record():
+    np.testing.assert_allclose(daily_means(np.arange(50.0)), [11.5, 35.5])
+
+
+def test_highest_day_is_a_fifth_to_two_fifths_below_the_gauges(river):
+    """The error that the README states. The gauges have one value per day, so days are compared with days."""
+    network, storm, local = river
+    assert storm.start.hour == 0
     flows = route(network, local)
     for node_id, (station, observed) in observed_peaks().items():
-        assert flows[node_id].outflow.max() == pytest.approx(observed, rel=0.25), station
+        assert 0.6 < daily_means(flows[node_id].outflow).max() / observed < 0.8, station
 
 
 def test_variants_at_once_give_the_same_as_one_by_one(river):

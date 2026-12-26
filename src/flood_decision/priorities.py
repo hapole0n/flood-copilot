@@ -39,25 +39,35 @@ class Errors:
 
 @dataclass(frozen=True)
 class Place:
-    """Effect of one storage size at one place. Arrays have one value per variant."""
+    """Effect of one storage size at one place. Arrays have one value per variant.
+
+    `risk_before` and `risk_after` are sums over the place and everything downstream, the only part that can change.
+    `risk_of_the_river` is the sum over all reaches without new storage, the same base for all percentages.
+    """
 
     node_id: str
     storage_mcm: float
     cost_m_eur: np.ndarray
     risk_before: np.ndarray
     risk_after: np.ndarray
+    risk_of_the_river: np.ndarray
     peak_before: np.ndarray
     peak_after: np.ndarray
     people_relieved: np.ndarray
 
     @property
+    def points_removed(self) -> np.ndarray:
+        return self.risk_before - self.risk_after
+
+    @property
     def reduction_percent(self) -> np.ndarray:
-        return 100.0 * (self.risk_before - self.risk_after) / self.risk_before
+        """Points removed as a share of the risk of the whole river."""
+        return 100.0 * self.points_removed / self.risk_of_the_river
 
     @property
     def score(self) -> np.ndarray:
         """Risk points less for one million euro."""
-        return (self.risk_before - self.risk_after) / self.cost_m_eur
+        return self.points_removed / self.cost_m_eur
 
 
 def risk_points(
@@ -123,6 +133,7 @@ def rank_places(
                     cost * errors.cost[:, column],
                     risk_before[:, columns].sum(axis=-1),
                     risk_after[:, columns].sum(axis=-1),
+                    risk_before.sum(axis=-1),
                     before[node_id].outflow.max(axis=-1),
                     after[node_id].outflow.max(axis=-1),
                     relieved,

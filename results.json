@@ -1,15 +1,44 @@
 {
  "event": "Storm Boris, Nysa Klodzka, 11 to 16 September 2024",
+ "base_of_risk_reduction_percent": "modelled risk of all eight reaches without new storage",
  "hackathon_model": {
   "first": "bardo_kamieniec_reach",
   "storage_mcm": 10.0,
-  "risk_reduction_percent": 47.6,
+  "risk_reduction_percent_as_shown_from_the_place_down": 47.6,
+  "risk_reduction_percent": 38.5,
   "settlements": 12,
   "people_downstream": 153500,
   "effect_per_cost": 2.64,
   "first_share_with_common_errors": 0.965,
   "peak_before_m3s": 846.0,
   "peak_after_m3s": 301.0,
+  "why": {
+   "peak_is_cut_to_m3s": 548.0,
+   "then_multiplied_by": 0.549,
+   "peak_from_its_volume_formula_alone_m3s": 792.0,
+   "by_storage": [
+    {
+     "storage_mcm": 0.001,
+     "peak_after_m3s": 301.0,
+     "risk_reduction_percent": 17.4
+    },
+    {
+     "storage_mcm": 1.0,
+     "peak_after_m3s": 301.0,
+     "risk_reduction_percent": 19.2
+    },
+    {
+     "storage_mcm": 10.0,
+     "peak_after_m3s": 301.0,
+     "risk_reduction_percent": 38.5
+    },
+    {
+     "storage_mcm": 50.0,
+     "peak_after_m3s": 301.0,
+     "risk_reduction_percent": 56.5
+    }
+   ]
+  },
   "peak_correction_factors": {
    "upper_nysa": 0.1,
    "biala_ladecka": 0.1,
@@ -26,44 +55,57 @@
    {
     "node_id": "klodzko_reach",
     "station": "Kłodzko",
-    "observed_m3s": 707.0,
-    "model_m3s": 602.0,
-    "difference_percent": -14.9,
-    "model_time_utc": "2024-09-15 12:00"
+    "observed_day_m3s": 707.0,
+    "model_day_m3s": 452.0,
+    "difference_percent": -36.1,
+    "model_day_utc": "2024-09-14",
+    "difference_percent_best_24_hours": -31.1,
+    "model_highest_hour_m3s": 602.0,
+    "model_highest_hour_utc": "2024-09-15 12:00"
    },
    {
     "node_id": "bardo_kamieniec_reach",
     "station": "Bardo",
-    "observed_m3s": 846.0,
-    "model_m3s": 771.0,
-    "difference_percent": -8.8,
-    "model_time_utc": "2024-09-15 12:00"
+    "observed_day_m3s": 846.0,
+    "model_day_m3s": 615.0,
+    "difference_percent": -27.4,
+    "model_day_utc": "2024-09-14",
+    "difference_percent_best_24_hours": -20.7,
+    "model_highest_hour_m3s": 771.0,
+    "model_highest_hour_utc": "2024-09-15 12:00"
    },
    {
     "node_id": "nysa_reach",
     "station": "Nysa",
-    "observed_m3s": 741.0,
-    "model_m3s": 600.0,
-    "difference_percent": -19.0,
-    "model_time_utc": "2024-09-15 08:00"
+    "observed_day_m3s": 741.0,
+    "model_day_m3s": 553.0,
+    "difference_percent": -25.3,
+    "model_day_utc": "2024-09-15",
+    "difference_percent_best_24_hours": -20.8,
+    "model_highest_hour_m3s": 600.0,
+    "model_highest_hour_utc": "2024-09-15 08:00"
    },
    {
     "node_id": "downstream_lewin_brzeg",
     "station": "Skorogoszcz",
-    "observed_m3s": 864.0,
-    "model_m3s": 694.0,
-    "difference_percent": -19.7,
-    "model_time_utc": "2024-09-15 17:00"
+    "observed_day_m3s": 864.0,
+    "model_day_m3s": 662.0,
+    "difference_percent": -23.3,
+    "model_day_utc": "2024-09-15",
+    "difference_percent_best_24_hours": -23.3,
+    "model_highest_hour_m3s": 694.0,
+    "model_highest_hour_utc": "2024-09-15 17:00"
    }
   ],
-  "mean_absolute_difference_percent": 15.6,
+  "mean_absolute_difference_percent": 28.0,
   "ranking_by_storage_mcm": {
    "5": [
     {
      "node_id": "bardo_kamieniec_reach",
      "storage_mcm": 5.0,
      "cost_m_eur": 20.9,
-     "risk_reduction_percent": 11.9,
+     "risk_points_removed": 14.2,
+     "risk_reduction_percent": 10.1,
      "risk_points_per_m_eur": 0.681,
      "peak_before_m3s": 771.0,
      "peak_after_m3s": 622.0,
@@ -73,7 +115,8 @@
      "node_id": "biala_ladecka",
      "storage_mcm": 5.0,
      "cost_m_eur": 32.5,
-     "risk_reduction_percent": 9.8,
+     "risk_points_removed": 13.8,
+     "risk_reduction_percent": 9.7,
      "risk_points_per_m_eur": 0.423,
      "peak_before_m3s": 336.0,
      "peak_after_m3s": 198.0,
@@ -83,7 +126,8 @@
      "node_id": "upper_nysa",
      "storage_mcm": 5.0,
      "cost_m_eur": 32.0,
-     "risk_reduction_percent": 2.0,
+     "risk_points_removed": 2.7,
+     "risk_reduction_percent": 1.9,
      "risk_points_per_m_eur": 0.083,
      "peak_before_m3s": 200.0,
      "peak_after_m3s": 100.0,
@@ -95,7 +139,8 @@
      "node_id": "bardo_kamieniec_reach",
      "storage_mcm": 10.0,
      "cost_m_eur": 34.6,
-     "risk_reduction_percent": 13.1,
+     "risk_points_removed": 15.6,
+     "risk_reduction_percent": 11.0,
      "risk_points_per_m_eur": 0.452,
      "peak_before_m3s": 771.0,
      "peak_after_m3s": 583.0,
@@ -105,7 +150,8 @@
      "node_id": "biala_ladecka",
      "storage_mcm": 10.0,
      "cost_m_eur": 55.8,
-     "risk_reduction_percent": 12.3,
+     "risk_points_removed": 17.3,
+     "risk_reduction_percent": 12.2,
      "risk_points_per_m_eur": 0.309,
      "peak_before_m3s": 336.0,
      "peak_after_m3s": 160.0,
@@ -115,7 +161,8 @@
      "node_id": "upper_nysa",
      "storage_mcm": 10.0,
      "cost_m_eur": 54.9,
-     "risk_reduction_percent": 4.9,
+     "risk_points_removed": 6.6,
+     "risk_reduction_percent": 4.6,
      "risk_points_per_m_eur": 0.12,
      "peak_before_m3s": 200.0,
      "peak_after_m3s": 73.0,
@@ -127,7 +174,8 @@
      "node_id": "upper_nysa",
      "storage_mcm": 25.0,
      "cost_m_eur": 133.8,
-     "risk_reduction_percent": 22.2,
+     "risk_points_removed": 29.9,
+     "risk_reduction_percent": 21.1,
      "risk_points_per_m_eur": 0.224,
      "peak_before_m3s": 200.0,
      "peak_after_m3s": 16.0,
@@ -137,7 +185,8 @@
      "node_id": "bardo_kamieniec_reach",
      "storage_mcm": 25.0,
      "cost_m_eur": 75.7,
-     "risk_reduction_percent": 13.1,
+     "risk_points_removed": 15.6,
+     "risk_reduction_percent": 11.0,
      "risk_points_per_m_eur": 0.207,
      "peak_before_m3s": 771.0,
      "peak_after_m3s": 483.0,
@@ -147,7 +196,8 @@
      "node_id": "biala_ladecka",
      "storage_mcm": 25.0,
      "cost_m_eur": 136.1,
-     "risk_reduction_percent": 18.2,
+     "risk_points_removed": 25.6,
+     "risk_reduction_percent": 18.1,
      "risk_points_per_m_eur": 0.188,
      "peak_before_m3s": 336.0,
      "peak_after_m3s": 74.0,
@@ -159,7 +209,8 @@
      "node_id": "biala_ladecka",
      "storage_mcm": 50.0,
      "cost_m_eur": 332.8,
-     "risk_reduction_percent": 41.9,
+     "risk_points_removed": 58.9,
+     "risk_reduction_percent": 41.6,
      "risk_points_per_m_eur": 0.177,
      "peak_before_m3s": 336.0,
      "peak_after_m3s": 0.0,
@@ -169,7 +220,8 @@
      "node_id": "upper_nysa",
      "storage_mcm": 50.0,
      "cost_m_eur": 327.3,
-     "risk_reduction_percent": 29.1,
+     "risk_points_removed": 39.3,
+     "risk_reduction_percent": 27.7,
      "risk_points_per_m_eur": 0.12,
      "peak_before_m3s": 200.0,
      "peak_after_m3s": 0.0,
@@ -179,7 +231,8 @@
      "node_id": "bardo_kamieniec_reach",
      "storage_mcm": 50.0,
      "cost_m_eur": 156.1,
-     "risk_reduction_percent": 13.1,
+     "risk_points_removed": 15.6,
+     "risk_reduction_percent": 11.0,
      "risk_points_per_m_eur": 0.1,
      "peak_before_m3s": 771.0,
      "peak_after_m3s": 335.0,
@@ -191,7 +244,8 @@
      "node_id": "bardo_kamieniec_reach",
      "storage_mcm": 100.0,
      "cost_m_eur": 427.3,
-     "risk_reduction_percent": 46.4,
+     "risk_points_removed": 55.2,
+     "risk_reduction_percent": 39.0,
      "risk_points_per_m_eur": 0.129,
      "peak_before_m3s": 771.0,
      "peak_after_m3s": 109.0,
@@ -201,7 +255,8 @@
      "node_id": "biala_ladecka",
      "storage_mcm": 100.0,
      "cost_m_eur": 1216.1,
-     "risk_reduction_percent": 41.9,
+     "risk_points_removed": 58.9,
+     "risk_reduction_percent": 41.6,
      "risk_points_per_m_eur": 0.048,
      "peak_before_m3s": 336.0,
      "peak_after_m3s": 0.0,
@@ -211,7 +266,8 @@
      "node_id": "upper_nysa",
      "storage_mcm": 100.0,
      "cost_m_eur": 1195.9,
-     "risk_reduction_percent": 29.1,
+     "risk_points_removed": 39.3,
+     "risk_reduction_percent": 27.7,
      "risk_points_per_m_eur": 0.033,
      "peak_before_m3s": 200.0,
      "peak_after_m3s": 0.0,
@@ -224,6 +280,7 @@
    "storage_needed_for_that_limit_mcm": 15.0,
    "storage_needed_for_the_peak_it_showed_mcm": 56.1,
    "lowest_peak_with_10_mcm_m3s": 583.0,
+   "lowest_peak_with_1000_m3_m3s": 771.0,
    "volume_of_the_wave_mcm": 139.0
   }
  },
@@ -280,7 +337,7 @@
    }
   },
   "kamieniec_stays_first_down_to_this_share_of_its_people_and_assets": 0.47,
-  "first_with_thresholds_from_before_the_calibration": {
+  "first_with_thresholds_and_vulnerability_from_before_the_calibration": {
    "5": "bardo_kamieniec_reach",
    "10": "bardo_kamieniec_reach",
    "25": "bardo_kamieniec_reach",
@@ -291,7 +348,10 @@
    "0.9": "bardo_kamieniec_reach",
    "1.0": "bardo_kamieniec_reach",
    "1.1": "bardo_kamieniec_reach",
-   "1.2": "bardo_kamieniec_reach"
+   "1.2": "bardo_kamieniec_reach",
+   "1.4": "bardo_kamieniec_reach",
+   "1.6": "bardo_kamieniec_reach",
+   "1.8": "bardo_kamieniec_reach"
   },
   "first_with_wave_speed_m_s": {
    "1.0": "bardo_kamieniec_reach",

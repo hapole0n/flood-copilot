@@ -140,6 +140,12 @@ def best_release(inflow: np.ndarray, storage_mcm: np.ndarray | float, steps: int
     return high
 
 
+def daily_means(flow: np.ndarray) -> np.ndarray:
+    """Mean of every full day of a record that begins at midnight. River archives give one value per day."""
+    days = flow.shape[-1] // 24
+    return flow[..., : 24 * days].reshape(*flow.shape[:-1], days, 24).mean(axis=-1)
+
+
 def local_inflow(
     network: RiverNetwork, rain: Mapping[str, np.ndarray], saturation: Mapping[str, float], runoff_scale=1.0
 ) -> dict[str, np.ndarray]:

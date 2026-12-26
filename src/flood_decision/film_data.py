@@ -6,7 +6,7 @@ import csv
 import json
 from typing import Any
 
-from flood_decision.hydrograph import local_inflow, route
+from flood_decision.hydrograph import daily_means, local_inflow, route
 from flood_decision.priorities import robustness
 from flood_decision.storm import data_root, load_nysa, load_storm, observed_peaks
 from flood_decision.study import place_row, ranked
@@ -16,7 +16,7 @@ SHORT = {
     "upper_nysa": "Upper Nysa",
     "biala_ladecka": "Biała Lądecka",
     "klodzko_reach": "Kłodzko",
-    "bardo_kamieniec_reach": "Bardo and Kamieniec",
+    "bardo_kamieniec_reach": "Kamieniec Ząbkowicki",
     "topola_kozielno_reach": "Topola, Kozielno",
     "otmuchow_reach": "Otmuchów",
     "nysa_reach": "Nysa",
@@ -69,6 +69,9 @@ def film_data() -> dict[str, Any]:
         "observed": {node: peak for node, (_, peak) in observed_peaks().items()},
         "rain": {node: [round(x, 2) for x in rain.tolist()] for node, rain in storm.rain.items()},
         "before": hours({}),
+        "before_day": {
+            node: [round(x) for x in daily_means(flow.outflow).tolist()] for node, flow in route(network, local).items()
+        },
         "after": {
             f"{size:g}": {p["node_id"]: hours({p["node_id"]: size}) for p in ranking[f"{size:g}"]} for size in SIZES
         },

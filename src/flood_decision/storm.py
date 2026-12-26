@@ -71,6 +71,9 @@ def load_nysa(root: Path | None = None, *, calibrated: bool = True) -> RiverNetw
 
 
 def observed_peaks(root: Path | None = None) -> dict[str, tuple[str, float]]:
-    """Highest daily flow at the gauges, 11 to 20 September 2024: reach, gauge, m3/s. Source: IMGW-PIB."""
+    """Highest daily flow at the gauges, 11 to 20 September 2024: reach, gauge, m3/s. Source: IMGW-PIB.
+
+    One value per day, not the peak of an hour. Klodzko: calculated back from a threshold of the team, see docs/DATA.md.
+    """
     with ((root or data_root()) / "fixtures" / "imgw_peaks_2024_09.csv").open(encoding="utf-8") as file:
         return {row["node_id"]: (row["station"], float(row["peak_m3s"])) for row in csv.DictReader(file)}
