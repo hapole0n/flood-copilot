@@ -13,17 +13,20 @@
 Pieniędzy wystarczy na jeden nowy zbiornik przeciwpowodziowy na rzece. Które miejsce zbadać najpierw? Flood copilot
 odtwarza godzina po godzinie niż Boris (wrzesień 2024) na Nysie Kłodzkiej, wstawia nową retencję w każde możliwe miejsce
 i układa je według tego, ile modelowanego ryzyka usuwa milion euro. Przy 10 mln m³ pierwszy jest **Kamieniec Ząbkowicki:
-o 13 % mniej modelowanego ryzyka**. Gdy każda dana wejściowa myli się nawet o 20 %, zostaje pierwszy w 73 próbach na 100.
+o 11 % mniej modelowanego ryzyka na całej rzece**. Gdy każda dana wejściowa myli się nawet o 20 %, zostaje pierwszy w 73
+próbach na 100.
+
+W modelu płynie za mało wody: największy przepływ dobowy jest **o 23 do 36 % niższy niż na czterech wodowskazach** na tej rzece.
 
 > **To prototyp z hackathonu, a nie system ostrzegania.** Pokazuje jedną minioną powódź za pomocą prostego modelu. W czasie
 > powodzi słuchaj IMGW, RCB i służb ratunkowych.
 
 <div align="center">
-<img src="docs/assets/team.webp" alt="Na scenie hackathonu CASSINI we Wrocławiu, na podłodze konfetti" width="840">
+<img src="docs/assets/team.webp" alt="Siedem osób na scenie hackathonu CASSINI we Wrocławiu: Dmytro i ja w żółtych koszulkach oraz organizatorzy wydarzenia" width="840">
 </div>
 
-Na scenie we Wrocławiu, kwiecień 2026. Jako zespół Irrigator zajęliśmy **5. miejsce na 21 zespołów** na hackathonie CASSINI
-„Space for Water”. [Film demonstracyjny zespołu](https://www.youtube.com/watch?v=VRYYEZ5DVx0) pokazuje wersję z hackathonu.
+Dmytro i ja (żółte koszulki) z organizatorami wydarzenia, Wrocław, kwiecień 2026. Nasz czteroosobowy zespół Irrigator zajął
+**5. miejsce na 21 zespołów** na hackathonie CASSINI „Space for Water”. [Film demonstracyjny zespołu](https://www.youtube.com/watch?v=VRYYEZ5DVx0) pokazuje wersję z hackathonu.
 
 ## Powódź godzina po godzinie
 
@@ -38,15 +41,33 @@ tereny zostały zalane.
 To samo można przeklikać w jednym pliku HTML, który działa bez internetu: `flood-copilot report` albo `report.html` z
 [wydania](https://github.com/hapole0n/flood-copilot/releases/tag/v1.0.0).
 
+### Czy rzeka w modelu przypomina prawdziwą
+
+<div align="center">
+<img src="docs/assets/gauges.png" alt="Wykres: największy przepływ dobowy w modelu i na czterech wodowskazach, model jest niższy o 23 do 36 procent" width="760">
+</div>
+
+Tylko z grubsza. Archiwum wodowskazów podaje jedną wartość na dobę, dlatego porównuję ją ze średnią dobową z modelu. Wszystkie
+cztery wartości są zaniżone: Skorogoszcz o 23 %, Nysa o 25 %, Bardo o 27 %, Kłodzko o 36 %. Gdy zamiast doby kalendarzowej wezmę
+najlepsze 24 godziny z rzędu, różnica nadal wynosi od 21 do 31 %. Prawdziwy szczyt godzinowy był wyższy od wartości dobowej i nie
+ma go w danych.
+
+Wartości 707 m³/s dla Kłodzka nie odczytałem z archiwum. Obliczyłem ją wstecz z progu, który nasz program ustawił na 72 %
+zmierzonej wartości. Żadnego parametru modelu godzinowego nie dopasowywałem do wodowskazów. Wiem o jednym braku: model pomija
+wodę, która płynęła w rzece przed deszczem. To wyjaśnia najwyżej część różnicy, przyczyny reszty nie znam.
+
 ## Wyniki
 
 Nowa retencja 10 mln m³, niż Boris:
 
-| Miejsce | Mniej modelowanego ryzyka w dół rzeki | Koszt, zgrubnie | Punkty ryzyka na milion euro | Największy przepływ na miejscu, m³/s |
-|---|---|---|---|---|
-| **Kamieniec Ząbkowicki** | 13,1 % | 35 mln € | 0,45 | z 771 na 583 |
-| Biała Lądecka | 12,3 % | 56 mln € | 0,31 | z 336 na 160 |
-| Górna Nysa Kłodzka | 4,9 % | 55 mln € | 0,12 | z 200 na 73 |
+| Miejsce | Usunięte punkty ryzyka | Udział w ryzyku całej rzeki | Koszt, zgrubnie | Punkty na milion euro | Największy przepływ na miejscu, m³/s |
+|---|---|---|---|---|---|
+| **Kamieniec Ząbkowicki** | 15,6 | 11,0 % | 35 mln € | 0,45 | z 771 na 583 |
+| Biała Lądecka | 17,3 | 12,2 % | 56 mln € | 0,31 | z 336 na 160 |
+| Górna Nysa Kłodzka | 6,6 | 4,6 % | 55 mln € | 0,12 | z 200 na 73 |
+
+Biała Lądecka usuwa więcej ryzyka. Kamieniec jest pierwszy tylko dlatego, że kosztuje mniej, a oba koszty to zgrubne szacunki.
+Każdy procent ryzyka na tej stronie odnosi się do tej samej sumy: ryzyka wszystkich ośmiu odcinków bez nowej retencji.
 
 **Odpowiedź zależy od wielkości zbiornika.** Przy 5 i 10 mln m³ pierwszy jest Kamieniec. Przy 25 mln minimalnie wygrywa górna
 Nysa, a przy 50 mln Biała Lądecka.
@@ -60,34 +81,30 @@ błąd. Przy 25 mln m³ o kolejności dwóch miejsc decyduje niemal przypadek i 
 
 Co jeszcze zmienia pierwsze miejsce przy 10 mln m³:
 
-- Gdy odpływ jest o jedną piątą mniejszy, pierwsza jest Biała Lądecka. Odpływ mniejszy o 10 % albo większy nawet o 20 % niczego nie zmienia.
+- Gdy odpływ jest o jedną piątą mniejszy, pierwsza jest Biała Lądecka, a przy odpływie mniejszym o 10 % nic się nie zmienia.
+  Model różni się od wodowskazów o więcej niż jedną piątą, ale w drugą stronę, bo brakuje mu wody. Przy odpływie większym o 10
+  do 80 % Kamieniec zostaje pierwszy.
 - Prędkość fali od 1 do 3 m/s niczego nie zmienia.
 - Kamieniec traci pierwsze miejsce, jeśli ludzi i majątku jest tam naprawdę mniej niż 47 % tego, co wpisaliśmy.
 
-### Czy rzeka w modelu przypomina prawdziwą
+## Dlaczego 11 %, a nie 39 %
+
+Na hackathonie pokazaliśmy 47,6 % dla tego samego miejsca, tej samej powodzi i tej samej retencji. Był to udział w ryzyku od
+Kamieńca w dół rzeki, a dla całej rzeki wychodzi 38,5 %. Uruchomiłem tamten kod jeszcze raz i daje dokładnie te liczby. Są błędne,
+bo **wielkość zbiornika nie miała wpływu na szczyt fali**.
+
+Gdy w Kamieńcu pojawiała się jakakolwiek nowa retencja, kod obcinał szczyt do stałego przepływu 548 m³/s, czyli 90 % progu. Nie
+sprawdzał, czy woda powyżej tej wartości zmieści się w zbiorniku. Potem mnożył wynik przez współczynnik poprawkowy odcinka, 0,549,
+i wychodziło 301 m³/s. Zbiornik o pojemności 1000 m³ obniżał falę z 846 m³/s do tych samych 301 co zbiornik na 10 albo 50 mln m³.
+Model miał też wzór, który uwzględnia objętość. Sam ten wzór dałby 792 m³/s.
 
 <div align="center">
-<img src="docs/assets/gauges.png" alt="Wykres: szczyty powodzi w modelu i na czterech wodowskazach" width="760">
-</div>
-
-Cztery szczyty są zaniżone o 9 do 20 %, średnio o 15,6 %. Żadnego parametru modelu godzinowego nie dopasowywałem do
-wodowskazów. Model pomija wodę, która płynęła w rzece przed deszczem, więc zaczyna ze zbyt niskiego poziomu.
-
-## Dlaczego 13 %, a nie 48 %
-
-Na hackathonie pokazaliśmy 47,6 % dla tego samego miejsca, tej samej powodzi i tej samej retencji. Uruchomiłem tamten kod
-jeszcze raz i daje dokładnie tę liczbę. Mimo to jest ona błędna, a przyczynę łatwo przeoczyć.
-
-Nasz model opisywał powódź szczytem i całkowitą objętością. Zbiornik zabierał część objętości, a szczyt obniżał potem
-wzór. W Kamieńcu 10 mln m³ zmieniało 846 m³/s w 301.
-
-<div align="center">
-<img src="docs/assets/two_models.png" alt="Wykres: przy 10 mln m³ stary model obniża szczyt do 301, a godzinowy do 583 m³/s" width="760">
+<img src="docs/assets/two_models.png" alt="Wykres: w starym modelu 1000 m³ i 10 mln m³ tak samo obniżają szczyt z 846 do 301 m³/s. W modelu godzinowym 1000 m³ niczego nie zmienia, a 10 mln m³ obniża go z 771 do 583" width="760">
 </div>
 
 Model godzinowy liczy wodę. Żeby przepuścić najwyżej 301 m³/s, zbiornik w Kamieńcu musiałby pomieścić 56 mln m³. Z 10 mln
 da się zejść najwyżej do 583 m³/s, i to pod warunkiem, że obsługa zna z góry całą powódź i od początku dobrze ustawi
-odpływ. W tym modelu 13 % to więc także górna granica.
+odpływ. W tym modelu 11 % to więc także górna granica.
 
 ```mermaid
 flowchart LR
@@ -109,10 +126,12 @@ tablice NumPy, dlatego tysiąc prób dla jednej wielkości trwa kilka sekund.
 
 | Co było źle | Co zrobiłem |
 |---|---|
-| 10 mln m³ retencji obniżało szczyt z 846 do 301 m³/s | Woda ma teraz objętość, a testy sprawdzają, że nic nie znika ani nie przybywa |
+| Kod obcinał szczyt do stałego przepływu bez względu na wielkość zbiornika: 1000 m³ obniżało 846 m³/s do 301, tak samo jak 10 mln m³ | Zatrzymana woda musi się zmieścić w zbiorniku. Testy sprawdzają, że nic nie znika ani nie przybywa |
+| W pierwszym porównaniu z wodowskazami zestawiłem szczyt jednej godziny z modelu z wartością dobową i wyszło 9 do 20 % za mało | Doby porównuję z dobami: 23 do 36 % za mało |
+| Moje pierwsze procenty miały dla każdego miejsca inną podstawę, ryzyko w dół rzeki od niego | Podstawa jest jedna, cała rzeka, a obok stoją punkty |
 | Model trafiał w cztery wodowskazy, bo każdy odcinek miał własny współczynnik poprawkowy, od 0,1 do 2,95, dobrany na tej samej powodzi | Nie ma współczynników, a różnice są pokazane |
 | „96,5 % stabilności”: w próbach wszystkie miejsca myliły się w tę samą stronę, co prawie nie zmienia kolejności | Każdy odcinek dostaje własny błąd: 73 % przy 20 % |
-| Progi to 72 % szczytu zmierzonego w tej samej powodzi | Zostały, ale sprawdziłem też wcześniejsze progi: Kamieniec jest wtedy pierwszy przy 5, 10 i 25 mln m³ |
+| Progi przy czterech wodowskazach to 72 % największego przepływu dobowego z tej samej powodzi. Do niej dopasowaliśmy też wrażliwość sześciu z ośmiu odcinków, dla Lewina Brzeskiego z 1,20 na 1,54 | Zostały, ale sprawdziłem też wcześniejsze progi i wrażliwość: Kamieniec jest wtedy pierwszy przy 5, 10 i 25 mln m³ |
 | „153 500 chronionych osób” to wszyscy ludzie w modelu w dół rzeki, także ci, dla których nic się nie zmienia | Liczą się tylko odcinki, które schodzą poniżej progu |
 | 62 000 osób w Kamieńcu obejmuje korzyść dla miast niżej, a te miasta są policzone drugi raz na swoich odcinkach | Nie poprawiłem, bo nie mam lepszej liczby. Wynik 47 % powyżej pokazuje, ile to znaczy |
 | W siedmiu z ośmiu plików pogodowych jest temperatura gleby zamiast wody w glebie. Tam wilgotność pochodzi z GloFAS, a dla górnej Nysy z ERA5-Land | Nie poprawiłem, jest w ograniczeniach |
@@ -129,7 +148,7 @@ flood-copilot rank --size 10     # tabela z wynikami
 flood-copilot gauges             # model i wodowskazy
 flood-copilot report             # outputs/report.html
 flood-copilot results            # wszystkie liczby z tej strony, results.json, około minuty
-pytest                           # 34 testy
+pytest                           # 37 testów
 ```
 
 Ranking z hackathonu bez zmian: `python -m flood_decision.cli run-nysa-validation`. Rysunki i wykresy:
@@ -147,7 +166,9 @@ results.json          wszystkie liczby
 ## Ograniczenia
 
 - Jest tu jedna powódź, jedna rzeka i trzy miejsca. Niczego nie sprawdzałem na innej powodzi.
-- Liczba ludzi, majątek, koszt, progi i powierzchnie odcinków to okrągłe szacunki wpisane na hackathonie. Nie porównałem ich
+- Osiem odcinków ma razem 1810 km². Te powierzchnie wpisaliśmy na hackathonie i nie porównałem ich z urzędową powierzchnią
+  zlewni. Ścinawka, Bystrzyca Dusznicka i Biała Głuchołaska nie są osobnymi odcinkami.
+- Liczba ludzi, majątek, koszt, progi i wrażliwość to okrągłe szacunki wpisane na hackathonie. Nie porównałem ich
   z danymi urzędowymi. Projekt miał sprawdzić, czy model znajdzie zbiornik planowany w Kamieńcu, więc jego pierwsze
   miejsce nie jest niezależnym dowodem.
 - Deszcz pochodzi z ERA5-Land, po jednym punkcie na odcinek. Program nie przetwarza żadnego zdjęcia satelitarnego.
