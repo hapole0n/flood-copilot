@@ -277,6 +277,21 @@ def without_names(picture: Image.Image, fields: list[tuple[int, int, int, int]])
     return picture
 
 
+# other teams in the background of table.jpg: (left, top, right, bottom) of each head
+STRANGERS = [(108, 58, 158, 106), (448, 16, 486, 54), (494, 47, 534, 88)]
+
+
+def without_faces(picture: Image.Image, fields: list[tuple[int, int, int, int]]) -> Image.Image:
+    """Every head becomes 2 x 2 mean colours, drawn as one soft spot. Nothing of the face is left."""
+    for x0, y0, x1, y1 in fields:
+        part = picture.crop((x0, y0, x1, y1))
+        spot = part.resize((2, 2), Image.Resampling.BOX).resize(part.size, Image.Resampling.BICUBIC)
+        mask = Image.new("L", part.size, 0)
+        ImageDraw.Draw(mask).ellipse((3, 3, part.width - 4, part.height - 4), fill=255)
+        picture.paste(spot, (x0, y0), mask.filter(ImageFilter.GaussianBlur(1.5)))
+    return picture
+
+
 def event(media: Path) -> None:
     """Footage and photos of the hackathon."""
     n, fps = 28, 9
@@ -310,6 +325,8 @@ def event(media: Path) -> None:
                 picture = kadr(photo, w, h, cx, cy, zoom)
             if name == "team":
                 picture = without_names(picture, BADGES)
+            if title == "table.jpg":
+                picture = without_faces(picture, STRANGERS)
             s.foto(Box(c.x + 1, c.y + 1, w, h), picture)
         Image.fromarray(s.gotowa()).save(OUT / f"{name}.webp", quality=86, method=6)
 

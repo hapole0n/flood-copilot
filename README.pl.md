@@ -25,8 +25,8 @@ W modelu płynie za mało wody: największy przepływ dobowy jest **o 23 do 36 %
 <img src="docs/assets/team.webp" alt="Siedem osób na scenie hackathonu CASSINI we Wrocławiu: Dmytro i ja w żółtych koszulkach oraz organizatorzy wydarzenia" width="840">
 </div>
 
-Dmytro i ja (żółte koszulki) z organizatorami wydarzenia, Wrocław, kwiecień 2026. Nasz czteroosobowy zespół Irrigator zajął
-**5. miejsce na 21 zespołów** na hackathonie CASSINI „Space for Water”. [Film demonstracyjny zespołu](https://www.youtube.com/watch?v=VRYYEZ5DVx0) pokazuje wersję z hackathonu.
+Dmytro i ja (żółte koszulki) z organizatorami wydarzenia, Wrocław, kwiecień 2026. Nasz zespół Irrigator (Oleh Kropyva, Ihor Paukov,
+Dmytro Verheles, Vladyslav Mytrofanov) zajął **5. miejsce na 21 zespołów** na hackathonie CASSINI „Space for Water”. [Film demonstracyjny zespołu](https://www.youtube.com/watch?v=VRYYEZ5DVx0) pokazuje wersję z hackathonu.
 
 ## Powódź godzina po godzinie
 

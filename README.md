@@ -24,8 +24,8 @@ The model carries too little water: its highest daily flow is **23 to 36 % lower
 <img src="docs/assets/team.webp" alt="Seven people on the stage of the CASSINI Hackathon in Wrocław: Dmytro and I in yellow shirts with organisers of the event" width="840">
 </div>
 
-Dmytro and I (yellow shirts) with organisers of the event in Wrocław, April 2026. Our team Irrigator had four people and took
-**5th place of 21 teams** at the CASSINI Hackathon "Space for Water". The [demo film of the team](https://www.youtube.com/watch?v=VRYYEZ5DVx0) shows the version of the hackathon.
+Dmytro and I (yellow shirts) with organisers of the event in Wrocław, April 2026. Our team Irrigator (Oleh Kropyva, Ihor Paukov,
+Dmytro Verheles, Vladyslav Mytrofanov) took **5th place of 21 teams** at the CASSINI Hackathon "Space for Water". The [demo film of the team](https://www.youtube.com/watch?v=VRYYEZ5DVx0) shows the version of the hackathon.
 
 ## The storm, hour by hour
 
