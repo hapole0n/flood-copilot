@@ -280,6 +280,12 @@
    }
   },
   "kamieniec_stays_first_down_to_this_share_of_its_people_and_assets": 0.47,
+  "first_with_thresholds_from_before_the_calibration": {
+   "5": "bardo_kamieniec_reach",
+   "10": "bardo_kamieniec_reach",
+   "25": "bardo_kamieniec_reach",
+   "50": "biala_ladecka"
+  },
   "first_with_runoff_volume": {
    "0.8": "biala_ladecka",
    "0.9": "bardo_kamieniec_reach",

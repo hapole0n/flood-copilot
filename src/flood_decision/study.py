@@ -138,6 +138,10 @@ def run_study(variants: int = 1000) -> dict[str, Any]:
             "kamieniec_stays_first_down_to_this_share_of_its_people_and_assets": _r(
                 break_even(network, storm, KAMIENIEC)
             ),
+            "first_with_thresholds_from_before_the_calibration": {
+                f"{size:g}": ranked(load_nysa(calibrated=False), storm, size)[0].node_id
+                for size in (5.0, 10.0, 25.0, 50.0)
+            },
             "first_with_runoff_volume": {
                 str(scale): ranked(network, storm, 10.0, runoff_scale=scale)[0].node_id
                 for scale in (0.8, 0.9, 1.0, 1.1, 1.2)
