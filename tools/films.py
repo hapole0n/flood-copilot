@@ -14,7 +14,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools" / "style"), str(ROOT / "src")]
@@ -91,6 +91,8 @@ def draw_map(w: int, h: int, hour: int, flows: dict, place: str | None = None, t
             continue
         if small and node == "biala_ladecka":
             dx = 22
+        if small and node == "nysa_reach":  # there is no room above: the label of Kamieniec
+            dx, dy, anchor = 4, 13, "ma"
         label = f"{D['names'][node]} {flows[node][hour]}"
         d.text((x + 2 * dx, y + 2 * dy), label, "black", bold if node == place else font, anchor, stroke_width=4,
                stroke_fill=LAND)  # fmt: skip
@@ -172,11 +174,11 @@ def storm_frame(hour: int, sharp: bool = True):
     b = Box(c.x + 1, c.y + 1, c.w - 2, c.h - 2)
     s.foto(b, draw_map(b.w, b.h, hour, flows, KAMIENIEC, text=12))
     c = s.window(
-        454, 8, 378, 372, "Bardo and Kamieniec", "chart", status=["yellow: water held back, then let out again"]
+        454, 8, 378, 372, "Kamieniec Ząbkowicki", "chart", status=["yellow: water held back, then let out again"]
     )
     b = Box(c.x + 1, c.y + 1, c.w - 2, c.h - 2)
     s.foto(b, curve(b.w, b.h, hour, "10"))
-    s.taskbar([("wave", "river.exe"), ("chart", "Bardo and Kamieniec")], clock(hour), active=0)
+    s.taskbar([("wave", "river.exe"), ("chart", "Kamieniec Ząbkowicki")], clock(hour), active=0)
     return s.gotowa()
 
 
@@ -192,17 +194,18 @@ def charts() -> None:
     colours = {KAMIENIEC: wykres.NAVY, "biala_ladecka": wykres.TEAL, "upper_nysa": wykres.GOLD}
 
     old, new = results["hackathon_model"], results["hourly_model"]["ranking_by_storage_mcm"]["10"][0]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(8.6, 3.3), sharey=True)
+    tiny, sizes = results["hourly_model"]["kamieniec"], ["no new\nstorage", "1000 m³", "10 million m³"]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(8.6, 3.5), sharey=True)
     a.bar(
-        ["before", "with 10 million m³"],
-        [old["peak_before_m3s"], old["peak_after_m3s"]],
-        color=[wykres.GRAY, wykres.RED],
+        sizes,
+        [old["peak_before_m3s"], old["why"]["by_storage"][0]["peak_after_m3s"], old["peak_after_m3s"]],
+        color=[wykres.GRAY, wykres.RED, wykres.RED],
     )
     a.set(title="Model of the hackathon", ylabel="highest flow at Kamieniec, m³/s", ylim=(0, 980))
     b.bar(
-        ["before", "with 10 million m³"],
-        [new["peak_before_m3s"], new["peak_after_m3s"]],
-        color=[wykres.GRAY, wykres.NAVY],
+        sizes,
+        [new["peak_before_m3s"], tiny["lowest_peak_with_1000_m3_m3s"], new["peak_after_m3s"]],
+        color=[wykres.GRAY, wykres.NAVY, wykres.NAVY],
     )
     b.set(title="Hourly model, water has a volume")
     for ax in (a, b):
@@ -237,13 +240,41 @@ def charts() -> None:
     gauges = results["hourly_model"]["peaks_against_gauges"]
     fig, ax = plt.subplots(figsize=(8.6, 3.0))
     x = np.arange(len(gauges))
-    for shift, key, colour, label in ((-0.2, "observed_m3s", wykres.GRAY, "highest daily flow at the gauge, IMGW-PIB"),
-                                      (0.2, "model_m3s", wykres.NAVY, "hourly model, nothing fitted")):  # fmt: skip
+    for shift, key, colour, label in ((-0.2, "observed_day_m3s", wykres.GRAY, "gauge, IMGW-PIB"),
+                                      (0.2, "model_day_m3s", wykres.NAVY, "model, nothing fitted")):  # fmt: skip
         ax.bar_label(ax.bar(x + shift, [g[key] for g in gauges], 0.38, color=colour, label=label), fmt="%.0f")
-    ax.set(xticks=x, xticklabels=[g["station"] for g in gauges], ylabel="m³/s", ylim=(0, 1150))
+    for i, g in enumerate(gauges):
+        ax.text(
+            i + 0.2, g["model_day_m3s"] / 2, f"{g['difference_percent']:.0f} %", color="w", ha="center", va="center"
+        )
+    labels = [g["station"] + ("*" if g["node_id"] == "klodzko_reach" else "") for g in gauges]
+    ax.set(xticks=x, xticklabels=labels, ylabel="highest daily flow, m³/s", ylim=(0, 1150))
     ax.grid(axis="x", visible=False)
     ax.legend(loc="upper left", ncols=2)
-    print(wykres.okno(fig, OUT / "gauges.png", "gauges.csv", "wave", status=["Nysa Kłodzka, September 2024"]))
+    print(
+        wykres.okno(
+            fig,
+            OUT / "gauges.png",
+            "gauges.csv",
+            "wave",
+            status=["Nysa Kłodzka, September 2024", "* calculated back, not read from the archive"],
+        )
+    )
+
+
+# Name fields on the badges of the organisers in the photo of the stage, pixels of the cropped picture.
+BADGES = [(304, 558, 343, 602), (1016, 578, 1067, 620), (1275, 486, 1341, 532)]
+
+
+def without_names(picture: Image.Image, fields: list[tuple[int, int, int, int]]) -> Image.Image:
+    """Every field becomes one colour, its median, with a soft edge. No letters are left to be sharpened again."""
+    for x0, y0, x1, y1 in fields:
+        part = picture.crop((x0, y0, x1, y1))
+        mask = Image.new("L", part.size, 0)
+        mask.paste(255, (3, 3, part.width - 3, part.height - 3))
+        flat = Image.new("RGB", part.size, tuple(int(v) for v in np.median(np.asarray(part), axis=(0, 1))))
+        picture.paste(flat, (x0, y0), mask.filter(ImageFilter.BoxBlur(1)))
+    return picture
 
 
 def event(media: Path) -> None:
@@ -276,7 +307,10 @@ def event(media: Path) -> None:
         for i, (file, title, w, h, cx, cy, zoom) in enumerate(photos):
             c = s.window(4 + i * (w + 14), 6, w + 10, h + 30, title, "camera_photo")
             with Image.open(media / file) as photo:
-                s.foto(Box(c.x + 1, c.y + 1, w, h), kadr(photo, w, h, cx, cy, zoom))
+                picture = kadr(photo, w, h, cx, cy, zoom)
+            if name == "team":
+                picture = without_names(picture, BADGES)
+            s.foto(Box(c.x + 1, c.y + 1, w, h), picture)
         Image.fromarray(s.gotowa()).save(OUT / f"{name}.webp", quality=86, method=6)
 
 
