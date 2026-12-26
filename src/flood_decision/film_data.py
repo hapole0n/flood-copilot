@@ -7,6 +7,7 @@ import json
 from typing import Any
 
 from flood_decision.hydrograph import local_inflow, route
+from flood_decision.priorities import robustness
 from flood_decision.storm import data_root, load_nysa, load_storm, observed_peaks
 from flood_decision.study import place_row, ranked
 
@@ -72,4 +73,5 @@ def film_data() -> dict[str, Any]:
             f"{size:g}": {p["node_id"]: hours({p["node_id"]: size}) for p in ranking[f"{size:g}"]} for size in SIZES
         },
         "ranking": ranking,
+        "first_share": {f"{size:g}": robustness(network, storm, 0.2, size=size) for size in SIZES},
     }

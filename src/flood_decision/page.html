@@ -17,8 +17,8 @@ button[aria-pressed=true]{border-color:#000 #fff #fff #000;background:#dfdfdf;fo
 button:focus-visible,input:focus-visible{outline:2px dotted #000;outline-offset:-5px}
 .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 4px}
 input[type=range]{flex:1;min-width:120px}
-#places{position:relative;height:216px}
-.place{position:absolute;left:0;right:0;height:66px;text-align:left;transition:top .5s}
+#places{position:relative;height:270px}
+.place{position:absolute;left:0;right:0;height:84px;text-align:left;transition:top .5s}
 .place b{display:block}.place i{display:block;height:9px;background:#000080;margin-top:4px}
 small{display:block;margin-top:6px}
 .wide{grid-column:1/-1}
@@ -34,7 +34,8 @@ In a flood follow IMGW, RCB and the emergency services.</p>
 <small>The width of the line is the flow in the model. Red: above the threshold of the reach. It is not an outline of the flooded land.</small></section>
 <section><h2>Where new storage helps most</h2>
 <div class="bar" id="sizes"></div><div id="places"></div>
-<small>Bar: points of modelled risk removed for one million euro. Click a place to see the river with the storage there, click again to remove it.</small></section>
+<small>Trials: rain, thresholds, people, assets, vulnerability and cost of every reach wrong by up to 20 %, 1000 times.
+Bar: points of modelled risk removed for one million euro. Click a place to see the river with the storage there, click again to remove it.</small></section>
 <section class="wide"><h2 id="wavetitle"></h2>
 <div class="in"><svg id="wave" viewBox="0 0 1100 260" role="img" aria-label="Flow over time"></svg></div>
 <div class="bar" id="reaches"></div></section>
@@ -53,12 +54,12 @@ function map(){
   const h=+$("hour").value,f=flows();let s="";
   for(const l of D.lines){const q=f[l.node_id][h],over=q>D.threshold[l.node_id];
     s+=tag("polyline",{points:l.points.map(p=>xy(...p).map(v=>v.toFixed(1)).join()).join(" "),fill:"none",stroke:over?"#d02020":"#1052ce","stroke-width":(1.5+q/60).toFixed(1),"stroke-linejoin":"round","stroke-linecap":"round"})}
-  for(const[k,p]of Object.entries(D.points)){const[x,y]=xy(...p),right=x>470;
+  for(const[k,p]of Object.entries(D.points)){const[x,y]=xy(...p),[dx,dy,anchor]=LAB[k];
     s+=tag("rect",{x:x-4,y:y-4,width:8,height:8,fill:k===place?"#f2b233":"#fff",stroke:"#000"});
-    s+=tag("text",{x:right?x-9:x+9,y:y+LAB[k],"text-anchor":right?"end":"start","font-size":14,"font-weight":k===reach?"bold":"normal",stroke:"#fff","stroke-width":4,"paint-order":"stroke"},`${D.names[k]}: ${f[k][h]}`)}
+    s+=tag("text",{x:x+dx,y:y+dy,"text-anchor":anchor,"font-size":14,"font-weight":k===reach?"bold":"normal",stroke:"#fff","stroke-width":4,"paint-order":"stroke"},`${D.names[k]}: ${f[k][h]}`)}
   $("map").innerHTML=s;$("time").textContent=stamp(h);
 }
-const LAB={upper_nysa:5,biala_ladecka:18,klodzko_reach:-8,bardo_kamieniec_reach:-14,topola_kozielno_reach:28,otmuchow_reach:30,nysa_reach:-12,downstream_lewin_brzeg:5};
+const LAB={upper_nysa:[0,36,"start"],biala_ladecka:[-30,30,"middle"],klodzko_reach:[-16,-6,"end"],bardo_kamieniec_reach:[-4,-16,"middle"],topola_kozielno_reach:[-20,34,"middle"],otmuchow_reach:[15,36,"middle"],nysa_reach:[-4,-18,"middle"],downstream_lewin_brzeg:[-14,-10,"end"]};
 function wave(){
   const h=+$("hour").value,b=D.before[reach],a=flows()[reach],o=D.observed[reach],t=D.threshold[reach];
   const top=1.12*Math.max(...b,o||0,t),X=i=>50+i/(H-1)*1035,Y=v=>232-v/top*215,line=v=>v.slice(0,H).map((q,i)=>X(i).toFixed(1)+","+Y(q).toFixed(1)).join(" ");
@@ -75,8 +76,8 @@ function wave(){
 function list(){
   const r=D.ranking[size],best=r[0].risk_points_per_m_eur;
   for(const b of $("places").children){const i=r.findIndex(p=>p.node_id===b.dataset.id),p=r[i];
-    b.style.top=i*72+"px";b.setAttribute("aria-pressed",place===p.node_id);
-    b.innerHTML=`<b>${i+1}. ${D.names[p.node_id]}</b>${p.risk_reduction_percent} % less modelled risk, about ${Math.round(p.cost_m_eur)} M€<i style="width:${100*p.risk_points_per_m_eur/best}%"></i>`}
+    b.style.top=i*90+"px";b.setAttribute("aria-pressed",place===p.node_id);
+    b.innerHTML=`<b>${i+1}. ${D.names[p.node_id]}</b>${p.risk_reduction_percent} % less modelled risk, about ${Math.round(p.cost_m_eur)} M€<br>first in ${Math.round(100*D.first_share[size][p.node_id])} of 100 trials with wrong inputs<i style="width:${100*p.risk_points_per_m_eur/best}%"></i>`}
   for(const b of $("sizes").children)b.setAttribute("aria-pressed",b.dataset.s===size);
   for(const b of $("reaches").children)b.setAttribute("aria-pressed",b.dataset.k===reach);
 }
