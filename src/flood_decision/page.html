@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flood copilot: Storm Boris on the Nysa Kłodzka</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:10px;background:#008080;color:#000;font:14px/1.4 "Liberation Sans",Arial,sans-serif}
+.note{background:#ffffe1;border:1px solid #000;padding:6px 10px;margin:0 auto 10px;max-width:1180px}
+main{display:grid;grid-template-columns:3fr 2fr;gap:10px;max-width:1180px;margin:auto}
+section{background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;padding:3px;min-width:0}
+h2{margin:0 0 4px;background:#000080;color:#fff;font-size:14px;padding:3px 6px}
+.in{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:6px}
+svg{display:block;width:100%;height:auto}
+button{font:inherit;padding:5px 11px;background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;cursor:pointer}
+button[aria-pressed=true]{border-color:#000 #fff #fff #000;background:#dfdfdf;font-weight:bold}
+button:focus-visible,input:focus-visible{outline:2px dotted #000;outline-offset:-5px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 4px}
+input[type=range]{flex:1;min-width:120px}
+#places{position:relative;height:270px}
+.place{position:absolute;left:0;right:0;height:84px;text-align:left;transition:top .5s}
+.place b{display:block}.place i{display:block;height:9px;background:#000080;margin-top:4px}
+small{display:block;margin-top:6px}
+.wide{grid-column:1/-1}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.place{transition:none}}
+</style>
+<p class="note"><b>Prototype of a hackathon, not a warning system.</b> A replay of September 2024 with a simple model.
+In a flood follow IMGW, RCB and the emergency services.</p>
+<main>
+<section><h2>Nysa Kłodzka, September 2024</h2>
+<div class="in"><svg id="map" role="img" aria-label="Map of the river, colour shows the flow"></svg></div>
+<div class="bar"><button id="play">Play</button><input id="hour" type="range" min="0" max="191" value="108" aria-label="Hour of the storm"><span id="time"></span></div>
+<small>The width of the line is the flow in the model. Red: above the threshold of the reach. It is not an outline of the flooded land.</small></section>
+<section><h2>Where new storage helps most</h2>
+<div class="bar" id="sizes"></div><div id="places"></div>
+<small>Trials: rain, thresholds, people, assets, vulnerability and cost of every reach wrong by up to 20 %, 1000 times.
+Percent: share of the modelled risk of the whole river. Bar: points removed for one million euro. Click a place to see the river with the storage there, click again to remove it.</small></section>
+<section class="wide"><h2 id="wavetitle"></h2>
+<div class="in"><svg id="wave" role="img" aria-label="Flow over time"></svg></div>
+<div class="bar" id="reaches"></div>
+<small>Grey steps: mean of each day in the model. Only they can be compared with the gauge, which has one value per day.
+In the model the highest day is 23 to 36 % lower than at the four gauges.</small></section>
+</main>
+<p class="note">Rain: ERA5-Land, contains modified Copernicus Climate Change Service information 2024. River lines: OpenStreetMap contributors, ODbL.
+Highest daily flow at the gauges: IMGW-PIB, processed; the 707 of Kłodzko is calculated back from a threshold of the team. People, assets and cost: estimates of the team from the hackathon.</p>
+<script>
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id),H=192;
+const small=matchMedia("(max-width:760px)");
+let size="10",place=null,reach="bardo_kamieniec_reach",timer=null;
+const xy=(x,y)=>[(x-16.42)/1.36*640,430-(y-50.03)/.88*430];
+const flows=()=>place?D.after[size][place]:D.before;
+const tag=(n,a,t="")=>`<${n} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(" ")}>${t}</${n}>`;
+function stamp(h){return new Date(Date.parse(D.start)+h*36e5).toISOString().slice(0,16).replace("T"," ")+" UTC"}
+function map(){
+  const h=+$("hour").value,f=flows(),big=small.matches;let s="";
+  $("map").setAttribute("viewBox",big?"-46 -14 690 470":"0 0 640 430");
+  for(const l of D.lines){const q=f[l.node_id][h],over=q>D.threshold[l.node_id];
+    s+=tag("polyline",{points:l.points.map(p=>xy(...p).map(v=>v.toFixed(1)).join()).join(" "),fill:"none",stroke:over?"#d02020":"#1052ce","stroke-width":(1.5+q/60).toFixed(1),"stroke-linejoin":"round","stroke-linecap":"round"})}
+  for(const[k,p]of Object.entries(D.points)){const[x,y]=xy(...p),[dx,dy,anchor]=(big?BIG:LAB)[k];
+    s+=tag("rect",{x:x-4,y:y-4,width:8,height:8,fill:k===place?"#f2b233":"#fff",stroke:"#000"});
+    s+=tag("text",{x:x+dx,y:y+dy,"text-anchor":anchor,"font-size":big?23:14,"font-weight":k===reach?"bold":"normal",stroke:"#fff","stroke-width":4,"paint-order":"stroke"},`${D.names[k]}: ${f[k][h]}`)}
+  $("map").innerHTML=s;$("time").textContent=stamp(h);
+}
+const LAB={upper_nysa:[0,36,"start"],biala_ladecka:[-30,30,"middle"],klodzko_reach:[-16,-6,"end"],bardo_kamieniec_reach:[-4,-16,"middle"],topola_kozielno_reach:[-20,34,"middle"],otmuchow_reach:[15,36,"middle"],nysa_reach:[-4,-18,"middle"],downstream_lewin_brzeg:[-14,-10,"end"]};
+const BIG={upper_nysa:[14,30,"start"],biala_ladecka:[72,28,"start"],klodzko_reach:[-12,-10,"end"],bardo_kamieniec_reach:[-14,-24,"middle"],topola_kozielno_reach:[-10,52,"middle"],otmuchow_reach:[34,34,"start"],nysa_reach:[-14,-20,"middle"],downstream_lewin_brzeg:[-14,-10,"end"]};
+function wave(){
+  const h=+$("hour").value,b=D.before[reach],a=flows()[reach],o=D.observed[reach],t=D.threshold[reach];
+  const[W,T,L]=small.matches?[420,300,46]:[1100,260,50],F=small.matches?15:13,B=T-28,R=W-15;
+  $("wave").setAttribute("viewBox",`0 0 ${W} ${T}`);
+  const day=D.before_day[reach],top=1.12*Math.max(...b,o||0,t),X=i=>L+i/H*(R-L),Y=v=>B-v/top*(B-17),line=v=>v.slice(0,H).map((q,i)=>X(i).toFixed(1)+","+Y(q).toFixed(1)).join(" ");
+  let s="";
+  for(let d=0;d<8;d++)s+=tag("line",{x1:X(d*24),x2:X(d*24),y1:10,y2:B,stroke:"#d4d4d4"})+tag("text",{x:X(d*24+12),y:T-9,"font-size":F,"text-anchor":"middle"},small.matches?stamp(d*24).slice(8,10)+".09":stamp(d*24).slice(5,10));
+  const rule=(v,c,n,below)=>tag("line",{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:c,"stroke-dasharray":"6 4"})+tag("text",{x:L+6,y:Y(v)+(below?F+2:-5),"font-size":F,fill:c,stroke:"#fff","stroke-width":3,"paint-order":"stroke"},n);
+  s+=tag("polyline",{points:day.slice(0,8).map((q,d)=>`${X(24*d)},${Y(q)} ${X(24*d+24)},${Y(q)}`).join(" "),fill:"none",stroke:"#808080","stroke-width":2});
+  s+=tag("polyline",{points:line(b),fill:"none",stroke:"#1052ce","stroke-width":2.5});
+  if(place)s+=tag("polyline",{points:line(a),fill:"none",stroke:"#1a7a40","stroke-width":3});
+  s+=rule(t,"#d02020",`threshold ${t} m³/s`,o&&t<o);if(o)s+=rule(o,"#444",`gauge, highest day ${o} m³/s`+(reach==="klodzko_reach"?", calculated back":""),o<t);
+  s+=tag("line",{x1:X(h),x2:X(h),y1:10,y2:B,stroke:"#000"});
+  $("wave").innerHTML=s;
+  $("wavetitle").textContent=`${D.names[reach]}: highest hour ${Math.max(...b)} m³/s`+(place?`, with ${size} million m³ at ${D.names[place]}: ${Math.max(...a)} m³/s`:"");
+}
+function list(){
+  const r=D.ranking[size],best=r[0].risk_points_per_m_eur;
+  for(const b of $("places").children){const i=r.findIndex(p=>p.node_id===b.dataset.id),p=r[i];
+    b.style.top=i*90+"px";b.setAttribute("aria-pressed",place===p.node_id);
+    b.innerHTML=`<b>${i+1}. ${D.names[p.node_id]}</b>${p.risk_reduction_percent} % less modelled risk (${p.risk_points_removed} points), ${Math.round(p.cost_m_eur)} M€<br>first in ${Math.round(100*D.first_share[size][p.node_id])} of 100 trials with wrong inputs<i style="width:${100*p.risk_points_per_m_eur/best}%"></i>`}
+  for(const b of $("sizes").children)b.setAttribute("aria-pressed",b.dataset.s===size);
+  for(const b of $("reaches").children)b.setAttribute("aria-pressed",b.dataset.k===reach);
+}
+const draw=()=>{map();wave();list()};
+for(const k of Object.keys(D.ranking)){const b=document.createElement("button");b.dataset.s=k;b.textContent=k+" million m³";b.onclick=()=>{size=k;draw()};$("sizes").append(b)}
+for(const p of D.ranking[size]){const b=document.createElement("button");b.className="place";b.dataset.id=p.node_id;b.onclick=()=>{place=place===p.node_id?null:p.node_id;draw()};$("places").append(b)}
+for(const k of Object.keys(D.before)){const b=document.createElement("button");b.dataset.k=k;b.textContent=D.names[k];b.onclick=()=>{reach=k;draw()};$("reaches").append(b)}
+$("hour").oninput=()=>{map();wave()};
+$("play").onclick=()=>{if(timer){clearInterval(timer);timer=null;$("play").textContent="Play";return}
+  $("play").textContent="Stop";timer=setInterval(()=>{$("hour").value=(+$("hour").value+1)%H;map();wave()},80)};
+small.onchange=draw;
+draw();
+</script>
+</html>

@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-
 SENTINEL_1_OVERVIEW = "https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-1"
 COPERNICUS_EMS = "https://emergency.copernicus.eu/"
 

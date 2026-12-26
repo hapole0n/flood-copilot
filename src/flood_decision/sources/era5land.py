@@ -80,9 +80,7 @@ def build_normalized_era5land_csvs(
         if soil is not None and {"swvl1", "swvl2", "swvl3", "swvl4"}.issubset(soil.columns):
             soil["time"] = pd.to_datetime(soil["valid_time"], utc=True, errors="coerce")
             soil = soil[(soil["time"] >= start_ts) & (soil["time"] <= end_ts)].copy()
-            mean_vwc = soil[["swvl1", "swvl2", "swvl3", "swvl4"]].apply(
-                pd.to_numeric, errors="coerce"
-            ).mean(axis=1)
+            mean_vwc = soil[["swvl1", "swvl2", "swvl3", "swvl4"]].apply(pd.to_numeric, errors="coerce").mean(axis=1)
             soil_rows.append(
                 pd.DataFrame(
                     {
@@ -97,9 +95,7 @@ def build_normalized_era5land_csvs(
             soil_source = "ERA5-Land soil water"
         elif fallback_soil is not None:
             fallback_node = fallback_soil[fallback_soil["catchment_id"] == node_id].copy()
-            fallback_node = fallback_node[
-                (fallback_node["time"] >= start_ts) & (fallback_node["time"] <= end_ts)
-            ]
+            fallback_node = fallback_node[(fallback_node["time"] >= start_ts) & (fallback_node["time"] <= end_ts)]
             if not fallback_node.empty:
                 soil_rows.append(
                     pd.DataFrame(
@@ -132,8 +128,6 @@ def build_normalized_era5land_csvs(
     if soil_rows:
         pd.concat(soil_rows, ignore_index=True).to_csv(soil_path, index=False)
     else:
-        pd.DataFrame(columns=["time", "catchment_id", "soil_saturation"]).to_csv(
-            soil_path, index=False
-        )
+        pd.DataFrame(columns=["time", "catchment_id", "soil_saturation"]).to_csv(soil_path, index=False)
     pd.DataFrame(inventory_rows).to_csv(inventory_path, index=False)
     return precip_path, soil_path, inventory_path

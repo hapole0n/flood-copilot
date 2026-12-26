@@ -1,0 +1,31 @@
+MIT License
+
+Copyright (c) 2026 Oleh Kropyva
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------
+
+This licence covers what was written from 26 December 2026 on. The code of the
+hackathon (the commits of April 2026 and what is left of it in
+src/flood_decision) belongs to the team Irrigator: Oleh Kropyva, Ihor Paukov,
+Dmytro Verheles, Vladyslav Mytrofanov. It is published here with the consent of
+Dmytro Verheles, who committed it, and has no licence of its own.
+Data: docs/DATA.md. Photos and films: all rights reserved, see README.md.
+Fonts in tools/style/fonts: SIL Open Font License 1.1.

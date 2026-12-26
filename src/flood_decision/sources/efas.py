@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pandas as pd
 
-
 EFAS_FORECAST_DATASET = "https://ewds.climate.copernicus.eu/datasets/efas-forecast"
 
 
@@ -19,9 +18,7 @@ class EFASForecast:
     def peak_between(self, start: str, end: str) -> float:
         df = self.dataframe.copy()
         df[self.time_col] = pd.to_datetime(df[self.time_col], utc=True, errors="coerce")
-        mask = (df[self.time_col] >= pd.Timestamp(start, tz="UTC")) & (
-            df[self.time_col] <= pd.Timestamp(end, tz="UTC")
-        )
+        mask = (df[self.time_col] >= pd.Timestamp(start, tz="UTC")) & (df[self.time_col] <= pd.Timestamp(end, tz="UTC"))
         return float(pd.to_numeric(df.loc[mask, self.discharge_col], errors="coerce").max())
 
 

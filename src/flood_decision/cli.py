@@ -11,9 +11,6 @@ from flood_decision.calibration import calibrate_network_to_json
 from flood_decision.data_io import (
     load_rainfall_scenario,
     load_river_network,
-    read_measurement_description,
-    read_rpt_measurements,
-    read_waterly_csv,
     save_json,
     write_rankings_csv,
 )
@@ -35,18 +32,14 @@ from flood_decision.sources.imgw import (
     read_daily_hydro_zip,
     read_daily_precip_zip,
     read_hydro_station_list,
-    source_notes as imgw_source_notes,
 )
-from flood_decision.sources.open_meteo import (
-    download_nodes_archive,
-    source_notes as open_meteo_source_notes,
-)
+from flood_decision.sources.imgw import source_notes as imgw_source_notes
+from flood_decision.sources.open_meteo import download_nodes_archive
+from flood_decision.sources.open_meteo import source_notes as open_meteo_source_notes
 from flood_decision.sources.sentinel import source_notes as sentinel_source_notes
-from flood_decision.sources.urzad_statystyczny import build_retention_cost_priors
 from flood_decision.uncertainty import analyze_ranking_uncertainty
 from flood_decision.validation import validate_event_catalog
 from flood_decision.water_quality import score_water_quality_timeseries
-
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE_NETWORK = ROOT / "data" / "fixtures" / "nysa_klodzka_network.json"
@@ -59,7 +52,6 @@ DEFAULT_OUTPUT = ROOT / "outputs" / "copernicus_validation_calibrated"
 DEMO_OUTPUT = ROOT / "outputs" / "nysa_validation"
 DEFAULT_STATION_MAP = ROOT / "data" / "fixtures" / "nysa_imgw_node_station_map.csv"
 DEFAULT_NODE_COORDS = ROOT / "data" / "fixtures" / "nysa_node_coordinates.csv"
-DEFAULT_STATYSTYCZNY_DIR = ROOT / "data" / "raw" / "urzad_statystyczny"
 DEFAULT_CEMS_NODE_MAP = ROOT / "data" / "fixtures" / "nysa_cems_node_map.csv"
 
 
@@ -87,9 +79,7 @@ def _ranking_row(result) -> dict[str, object]:
 
 
 def _print_ranking(rows: list[dict[str, object]], limit: int) -> None:
-    print(
-        "rank | target | node | storage_mcm | priority | risk_reduction | cost_m_eur | towns | protected_pop"
-    )
+    print("rank | target | node | storage_mcm | priority | risk_reduction | cost_m_eur | towns | protected_pop")
     print("-" * 122)
     for idx, row in enumerate(rows[:limit], start=1):
         target = "yes" if row["is_validation_target"] else ""
@@ -155,57 +145,6 @@ def run_nysa_validation(args: argparse.Namespace) -> int:
     print(f"Baseline total risk score: {baseline_total:.2f}")
     _print_ranking(rows, args.limit)
     print(f"\nWrote outputs to: {output_dir}")
-    return 0
-
-
-def summarize_urzad_statystyczny(args: argparse.Namespace) -> int:
-    priors = build_retention_cost_priors(args.raw_dir)
-    output_path = Path(args.output_json)
-    save_json(output_path, priors)
-    model = priors["model_priors"]
-    print(f"Wrote statistical priors to: {output_path}")
-    print(
-        "Nysa Klodzka basin: "
-        f"{model['nysa_basin_2024_precipitation_mm']:.1f} mm precipitation, "
-        f"{model['nysa_basin_2024_outflow_mcm']:.1f} mln m3 outflow"
-    )
-    print(
-        "Dolnoslaskie + Opolskie small retention: "
-        f"{model['regional_small_retention_capacity_mcm']:.1f} mln m3 across "
-        f"{model['regional_small_retention_objects']:.0f} objects"
-    )
-    print(
-        "Annual water/wastewater environmental financing: "
-        f"{model['annual_water_financing_m_pln']:.1f} mln PLN"
-    )
-    return 0
-
-
-def inspect_local_data(args: argparse.Namespace) -> int:
-    data_dir = Path(args.data_dir)
-    rpt_files = sorted(data_dir.glob("raw/Measurement points_data/*.rpt"))
-    print(f"RPT measurement files: {len(rpt_files)}")
-    if rpt_files:
-        sample = read_rpt_measurements(rpt_files[0])
-        print(
-            f"Sample RPT: {rpt_files[0].name}, rows={len(sample)}, "
-            f"from={sample['Timestamp'].min()}, to={sample['Timestamp'].max()}"
-        )
-
-    description_path = data_dir / "raw" / "Measurement points_data" / "Data description.xlsx"
-    if description_path.exists():
-        desc = read_measurement_description(description_path)
-        print(f"Measurement description rows: {len(desc)}")
-        print(desc.to_string(index=False))
-
-    waterly_files = sorted((data_dir / "raw" / "waterly").glob("*.csv"))
-    print(f"Waterly CSV files: {len(waterly_files)}")
-    if waterly_files:
-        waterly = read_waterly_csv(waterly_files[0])
-        print(
-            f"Sample Waterly: {waterly_files[0].name}, rows={len(waterly)}, "
-            f"columns={list(waterly.columns)}"
-        )
     return 0
 
 
@@ -360,15 +299,11 @@ def compare_model_imgw(args: argparse.Namespace) -> int:
         station_name = str(item["station"]).casefold()
         node = network.nodes[node_id]
         state = baseline_states[node_id]
-        station_rows = river_hydro[
-            river_hydro["station"].astype(str).str.casefold() == station_name
-        ]
+        station_rows = river_hydro[river_hydro["station"].astype(str).str.casefold() == station_name]
         peak_flow = station_rows["flow_m3s"].max()
         peak_level = station_rows["water_level_cm"].max()
         observed_exceedance = (
-            max(0.0, float(peak_flow) - node.safe_peak_m3s) / node.safe_peak_m3s
-            if pd.notna(peak_flow)
-            else None
+            max(0.0, float(peak_flow) - node.safe_peak_m3s) / node.safe_peak_m3s if pd.notna(peak_flow) else None
         )
         rows.append(
             {
@@ -512,9 +447,7 @@ def apply_land_cover(args: argparse.Namespace) -> int:
     changed = [
         node
         for node in updated.nodes.values()
-        if node.impervious_fraction != 0.0
-        or node.permeability_score != 0.5
-        or node.curve_number_delta != 0.0
+        if node.impervious_fraction != 0.0 or node.permeability_score != 0.5 or node.curve_number_delta != 0.0
     ]
     print(f"Nodes with land-cover fields: {len(changed)} / {len(updated.nodes)}")
     return 0
@@ -538,11 +471,7 @@ def calibrate_network_command(args: argparse.Namespace) -> int:
     print(f"Wrote calibrated network to: {args.output_json}")
     if args.report_csv:
         print(f"Wrote calibration report to: {args.report_csv}")
-    adjusted = [
-        row
-        for row in report
-        if row["target_source"] or row["flood_evidence_multiplier"] != 1.0
-    ]
+    adjusted = [row for row in report if row["target_source"] or row["flood_evidence_multiplier"] != 1.0]
     print(f"Adjusted nodes: {len(adjusted)} / {len(calibrated.nodes)}")
     if adjusted:
         print(pd.DataFrame(adjusted).to_string(index=False))
@@ -612,9 +541,7 @@ def analyze_uncertainty(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description="Flood retention risk-ranking MVP for the CASSINI hackathon."
-    )
+    parser = argparse.ArgumentParser(description="Flood retention risk-ranking MVP for the CASSINI hackathon.")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     validate = subparsers.add_parser(
@@ -627,22 +554,6 @@ def build_parser() -> argparse.ArgumentParser:
     validate.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     validate.add_argument("--limit", type=int, default=10)
     validate.set_defaults(func=run_nysa_validation)
-
-    inspect = subparsers.add_parser("inspect-local-data", help="Summarize provided local files.")
-    inspect.add_argument("--data-dir", type=Path, default=ROOT / "data")
-    inspect.set_defaults(func=inspect_local_data)
-
-    stat = subparsers.add_parser(
-        "summarize-urzad-statystyczny",
-        help="Extract compact retention/cost priors from Urzad Statystyczny spreadsheets.",
-    )
-    stat.add_argument("--raw-dir", type=Path, default=DEFAULT_STATYSTYCZNY_DIR)
-    stat.add_argument(
-        "--output-json",
-        type=Path,
-        default=ROOT / "outputs" / "statistical_priors" / "retention_cost_priors.json",
-    )
-    stat.set_defaults(func=summarize_urzad_statystyczny)
 
     templates = subparsers.add_parser(
         "write-source-templates",
@@ -682,7 +593,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Summarize local IMGW hydrology archive for the selected river and event window.",
     )
     imgw_summary.add_argument("--hydro-zip", type=Path, default=ROOT / "data" / "cache" / "imgw" / "codz_2024.zip")
-    imgw_summary.add_argument("--station-csv", type=Path, default=ROOT / "data" / "cache" / "imgw" / "lista_stacji_hydro.csv")
+    imgw_summary.add_argument(
+        "--station-csv", type=Path, default=ROOT / "data" / "cache" / "imgw" / "lista_stacji_hydro.csv"
+    )
     imgw_summary.add_argument("--precip-zip", type=Path, default=ROOT / "data" / "cache" / "imgw" / "2024_09_o.zip")
     imgw_summary.add_argument("--river", default="Nysa Klodzka")
     imgw_summary.add_argument("--start-date", default="2024-09-11")
@@ -715,8 +628,12 @@ def build_parser() -> argparse.ArgumentParser:
     open_meteo.add_argument("--duration-hours", type=int, default=120)
     open_meteo.add_argument("--model", default="era5")
     open_meteo.add_argument("--name", default="Open-Meteo ERA5 Storm Boris scenario")
-    open_meteo.add_argument("--output-dir", type=Path, default=ROOT / "data" / "cache" / "open_meteo" / "nysa_boris_2024")
-    open_meteo.add_argument("--output-json", type=Path, default=ROOT / "data" / "fixtures" / "open_meteo_boris_scenario.json")
+    open_meteo.add_argument(
+        "--output-dir", type=Path, default=ROOT / "data" / "cache" / "open_meteo" / "nysa_boris_2024"
+    )
+    open_meteo.add_argument(
+        "--output-json", type=Path, default=ROOT / "data" / "fixtures" / "open_meteo_boris_scenario.json"
+    )
     open_meteo.set_defaults(func=download_open_meteo_scenario)
 
     copernicus = subparsers.add_parser(
@@ -732,7 +649,9 @@ def build_parser() -> argparse.ArgumentParser:
     copernicus.add_argument("--duration-hours", type=int, default=120)
     copernicus.add_argument("--name", default="Copernicus ERA5-Land + GloFAS Storm Boris scenario")
     copernicus.add_argument("--output-dir", type=Path, default=ROOT / "data" / "cache" / "copernicus_boris")
-    copernicus.add_argument("--output-json", type=Path, default=ROOT / "data" / "fixtures" / "copernicus_boris_scenario.json")
+    copernicus.add_argument(
+        "--output-json", type=Path, default=ROOT / "data" / "fixtures" / "copernicus_boris_scenario.json"
+    )
     copernicus.set_defaults(func=build_copernicus_scenario)
 
     basin_template = subparsers.add_parser(

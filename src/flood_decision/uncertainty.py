@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from dataclasses import replace
 import random
+from dataclasses import replace
 from pathlib import Path
 from statistics import mean
 from typing import Any
@@ -29,17 +29,10 @@ def _perturb_scenario(
         rain_mm_120h=scenario.rain_mm_120h * rainfall_factor,
         rain_mm_72h=scenario.rain_mm_72h * rainfall_factor,
         soil_saturation=_clamp(scenario.soil_saturation + soil_delta, 0.02, 0.98),
-        node_rain_mm_120h={
-            node_id: value * rainfall_factor
-            for node_id, value in scenario.node_rain_mm_120h.items()
-        },
-        node_rain_mm_72h={
-            node_id: value * rainfall_factor
-            for node_id, value in scenario.node_rain_mm_72h.items()
-        },
+        node_rain_mm_120h={node_id: value * rainfall_factor for node_id, value in scenario.node_rain_mm_120h.items()},
+        node_rain_mm_72h={node_id: value * rainfall_factor for node_id, value in scenario.node_rain_mm_72h.items()},
         node_soil_saturation={
-            node_id: _clamp(value + soil_delta, 0.02, 0.98)
-            for node_id, value in scenario.node_soil_saturation.items()
+            node_id: _clamp(value + soil_delta, 0.02, 0.98) for node_id, value in scenario.node_soil_saturation.items()
         },
     )
 

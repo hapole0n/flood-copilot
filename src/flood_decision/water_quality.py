@@ -57,12 +57,12 @@ def score_water_quality_timeseries(
         ),
         axis=1,
     )
-    scored["water_quality_risk_score"] = scored[
-        ["turbidity_score", "algae_score", "thermal_score"]
-    ].max(axis=1)
-    scored["dominant_threat"] = scored[
-        ["turbidity_score", "algae_score", "thermal_score"]
-    ].idxmax(axis=1).str.replace("_score", "", regex=False)
+    scored["water_quality_risk_score"] = scored[["turbidity_score", "algae_score", "thermal_score"]].max(axis=1)
+    scored["dominant_threat"] = (
+        scored[["turbidity_score", "algae_score", "thermal_score"]]
+        .idxmax(axis=1)
+        .str.replace("_score", "", regex=False)
+    )
 
     out = Path(output_csv)
     out.parent.mkdir(parents=True, exist_ok=True)

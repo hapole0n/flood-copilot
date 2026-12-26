@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 from typing import Any
 
@@ -54,11 +53,7 @@ def load_river_network(path: str | Path) -> RiverNetwork:
             node_id=item["node_id"],
             flood_storage_mcm=float(item["flood_storage_mcm"]),
             initial_fill_fraction=float(item.get("initial_fill_fraction", 0.0)),
-            max_release_m3s=(
-                float(item["max_release_m3s"])
-                if item.get("max_release_m3s") is not None
-                else None
-            ),
+            max_release_m3s=(float(item["max_release_m3s"]) if item.get("max_release_m3s") is not None else None),
             source_note=item.get("source_note", "fixture"),
         )
         for item in payload.get("reservoirs", [])
@@ -121,60 +116,10 @@ def load_rainfall_scenario(path: str | Path) -> RainfallScenario:
         soil_saturation=float(item["soil_saturation"]),
         source_note=item.get("source_note", "fixture"),
         satellite_sources=tuple(item.get("satellite_sources", [])),
-        node_rain_mm_120h={
-            key: float(value) for key, value in item.get("node_rain_mm_120h", {}).items()
-        },
-        node_rain_mm_72h={
-            key: float(value) for key, value in item.get("node_rain_mm_72h", {}).items()
-        },
-        node_soil_saturation={
-            key: float(value) for key, value in item.get("node_soil_saturation", {}).items()
-        },
+        node_rain_mm_120h={key: float(value) for key, value in item.get("node_rain_mm_120h", {}).items()},
+        node_rain_mm_72h={key: float(value) for key, value in item.get("node_rain_mm_72h", {}).items()},
+        node_soil_saturation={key: float(value) for key, value in item.get("node_soil_saturation", {}).items()},
     )
-
-
-def read_rpt_measurements(path: str | Path) -> pd.DataFrame:
-    """Parse MPWiK-like fixed-width .rpt files from the provided data folder."""
-
-    pattern = re.compile(
-        r"^([0-9A-Fa-f-]{36})\s+"
-        r"(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?)\s+"
-        r"([-+]?\d+(?:[,.]\d+)?)"
-    )
-    rows: list[dict[str, object]] = []
-    with Path(path).open("r", encoding="utf-8-sig") as fh:
-        for line in fh:
-            match = pattern.match(line.strip())
-            if not match:
-                continue
-            tag_uid, timestamp, value = match.groups()
-            rows.append(
-                {
-                    "TagUID": tag_uid,
-                    "Timestamp": timestamp,
-                    "ValueFloat": float(value.replace(",", ".")),
-                }
-            )
-
-    df = pd.DataFrame(rows, columns=["TagUID", "Timestamp", "ValueFloat"])
-    df["Timestamp"] = pd.to_datetime(df["Timestamp"], errors="coerce")
-    return df.dropna(subset=["Timestamp", "ValueFloat"]).reset_index(drop=True)
-
-
-def read_measurement_description(path: str | Path) -> pd.DataFrame:
-    df = pd.read_excel(path)
-    expected = {"ID", "Location", "Parameter", "Unit"}
-    missing = expected.difference(df.columns)
-    if missing:
-        raise ValueError(f"Missing columns in measurement description: {sorted(missing)}")
-    return df
-
-
-def read_waterly_csv(path: str | Path) -> pd.DataFrame:
-    df = pd.read_csv(path, sep=";")
-    if "Czas (GMT+0)" in df.columns:
-        df["timestamp"] = pd.to_datetime(df["Czas (GMT+0)"], errors="coerce")
-    return df
 
 
 def write_rankings_csv(path: str | Path, rows: list[dict[str, Any]]) -> None:

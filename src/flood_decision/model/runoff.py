@@ -65,9 +65,7 @@ def scs_runoff_mm(rain_mm: float, curve_number: float) -> float:
     initial_abstraction_mm = 0.2 * storage_mm
     if rain_mm <= initial_abstraction_mm:
         return 0.0
-    return ((rain_mm - initial_abstraction_mm) ** 2) / (
-        rain_mm - initial_abstraction_mm + storage_mm
-    )
+    return ((rain_mm - initial_abstraction_mm) ** 2) / (rain_mm - initial_abstraction_mm + storage_mm)
 
 
 def runoff_volume_mcm(runoff_mm: float, area_km2: float) -> float:
