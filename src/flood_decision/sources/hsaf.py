@@ -6,7 +6,6 @@ from urllib.request import Request, urlopen
 
 import pandas as pd
 
-
 HSAF_PRODUCT_PORTAL = "https://hsaf.meteoam.it/"
 EUMETSAT_HSAF_OVERVIEW = "https://www.eumetsat.int/h-saf"
 
@@ -23,9 +22,7 @@ class HSAFTimeSeries:
     def accumulated_between(self, start: str, end: str) -> float:
         df = self.dataframe.copy()
         df[self.time_col] = pd.to_datetime(df[self.time_col], utc=True, errors="coerce")
-        mask = (df[self.time_col] >= pd.Timestamp(start, tz="UTC")) & (
-            df[self.time_col] <= pd.Timestamp(end, tz="UTC")
-        )
+        mask = (df[self.time_col] >= pd.Timestamp(start, tz="UTC")) & (df[self.time_col] <= pd.Timestamp(end, tz="UTC"))
         return float(pd.to_numeric(df.loc[mask, self.value_col], errors="coerce").sum())
 
 

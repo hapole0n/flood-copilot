@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 
-from flood_decision.domain import CatchmentNode
-from flood_decision.domain import RainfallScenario, RankingResult, RiverNetwork, VirtualRetention
+from flood_decision.domain import CatchmentNode, RainfallScenario, RankingResult, RiverNetwork, VirtualRetention
 from flood_decision.model.network import (
     contributing_area,
     downstream_closure,
@@ -31,7 +30,7 @@ class RetentionPolicy:
     max_release_fraction: float = 0.9
 
     @classmethod
-    def from_network(cls, network: RiverNetwork) -> "RetentionPolicy":
+    def from_network(cls, network: RiverNetwork) -> RetentionPolicy:
         raw = network.metadata.get("retention_policy", {})
         allowed = {field.name for field in cls.__dataclass_fields__.values()}
         values = {key: float(value) for key, value in raw.items() if key in allowed}
@@ -71,9 +70,7 @@ def _oversize_penalty(
     tags = set(node.tags)
     is_headwater = not node.upstream_ids or "tributary_source" in tags or "mountain" in tags
     if is_headwater and storage_mcm > 0:
-        penalty *= 1.0 + policy.headwater_large_reservoir_penalty * (
-            storage_mcm / threshold
-        ) ** 1.10
+        penalty *= 1.0 + policy.headwater_large_reservoir_penalty * (storage_mcm / threshold) ** 1.10
     return penalty
 
 
@@ -115,11 +112,7 @@ def rank_retention_candidates(
     baseline_states = run_network(network, scenario)
     results: list[RankingResult] = []
     validation_targets = set(network.metadata.get("validation_target_node_ids", []))
-    candidate_areas = [
-        contributing_area(network, node.id)
-        for node in network.nodes.values()
-        if node.candidate_allowed
-    ]
+    candidate_areas = [contributing_area(network, node.id) for node in network.nodes.values() if node.candidate_allowed]
     min_candidate_area = min(candidate_areas) if candidate_areas else 1.0
     max_candidate_area = max(candidate_areas) if candidate_areas else 1.0
     max_protected_population = max(
@@ -134,9 +127,10 @@ def rank_retention_candidates(
         baseline_risk = total_risk(baseline_states, affected_nodes)
         protected_population, protected_assets = downstream_exposure(network, node.id)
         area_km2 = contributing_area(network, node.id)
-        coverage_factor = 1.0 + retention_policy.coverage_weight * (
-            area_km2 / max(max_candidate_area, min_candidate_area, 1.0)
-        ) ** 0.5
+        coverage_factor = (
+            1.0
+            + retention_policy.coverage_weight * (area_km2 / max(max_candidate_area, min_candidate_area, 1.0)) ** 0.5
+        )
 
         for storage_mcm in storage_options_mcm:
             if storage_mcm <= 0:
@@ -167,19 +161,14 @@ def rank_retention_candidates(
                 len(materially_protected_settlements)
             )
             settlement_multiplier = 1.0 + retention_policy.settlement_weight * settlement_signal
-            population_multiplier = 1.0 + retention_policy.population_weight * (
-                protected_population / max(max_protected_population, 1.0)
-            ) ** 0.5
-            benefit_points = (
-                risk_reduction
-                * settlement_multiplier
-                * population_multiplier
-                * coverage_factor
+            population_multiplier = (
+                1.0
+                + retention_policy.population_weight
+                * (protected_population / max(max_protected_population, 1.0)) ** 0.5
             )
+            benefit_points = risk_reduction * settlement_multiplier * population_multiplier * coverage_factor
             benefit_cost_ratio = benefit_points / max(estimated_cost, 1e-9)
-            settlement_efficiency = (
-                protected_settlement_count / max(estimated_cost, 1e-9) * 100.0
-            )
+            settlement_efficiency = protected_settlement_count / max(estimated_cost, 1e-9) * 100.0
             storage_cost_efficiency = risk_reduction / max(storage_mcm, 1e-9)
             results.append(
                 RankingResult(

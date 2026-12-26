@@ -8,7 +8,6 @@ import pandas as pd
 from flood_decision.data_io import save_river_network
 from flood_decision.domain import RiverNetwork
 
-
 LAND_COVER_FIELDS = (
     "impervious_fraction",
     "permeability_score",

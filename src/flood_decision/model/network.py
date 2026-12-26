@@ -132,19 +132,11 @@ def _risk_for_node(
     safe_volume_factor: float = 0.38,
 ) -> tuple[float, float, float]:
     safe_peak = max(safe_peak_m3s, 1.0)
-    safe_volume_mcm = (
-        safe_peak * duration_hours * 3600.0 / 1_000_000.0 * safe_volume_factor
-    )
+    safe_volume_mcm = safe_peak * duration_hours * 3600.0 / 1_000_000.0 * safe_volume_factor
 
     peak_exceedance = max(0.0, outflow_peak_m3s - safe_peak) / safe_peak
-    volume_exceedance = max(0.0, outflow_volume_mcm - safe_volume_mcm) / max(
-        safe_volume_mcm, 1.0
-    )
-    hazard = (
-        0.58 * peak_exceedance
-        + 0.24 * volume_exceedance
-        + 0.18 * max(soil_saturation, 0.0)
-    )
+    volume_exceedance = max(0.0, outflow_volume_mcm - safe_volume_mcm) / max(safe_volume_mcm, 1.0)
+    hazard = 0.58 * peak_exceedance + 0.24 * volume_exceedance + 0.18 * max(soil_saturation, 0.0)
 
     population_score = exposure_population / max(max_population, 1.0)
     asset_score = exposure_asset_m_eur / max(max_assets_m_eur, 1.0)
@@ -197,9 +189,7 @@ def run_network(
         cn = adjusted_curve_number(base_curve_number, node_soil_saturation)
         local_runoff_mm = scs_runoff_mm(scenario.design_rain_mm_for(node_id), cn)
         local_volume = runoff_volume_mcm(local_runoff_mm, node.area_km2)
-        concentration_hours = time_of_concentration_hours(
-            node.river_length_km, node.slope_m_per_km
-        )
+        concentration_hours = time_of_concentration_hours(node.river_length_km, node.slope_m_per_km)
         local_peak = peak_flow_m3s(local_volume, concentration_hours)
 
         upstream_volume = sum(states[item].outflow_volume_mcm for item in node.upstream_ids)

@@ -19,7 +19,6 @@ from flood_decision.model.runoff import (
 from flood_decision.uncertainty import analyze_ranking_uncertainty
 from flood_decision.water_quality import score_water_quality_timeseries
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 

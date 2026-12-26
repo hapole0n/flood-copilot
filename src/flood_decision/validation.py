@@ -62,8 +62,7 @@ def _observed_peak_rows(
                 "observed_peak_m3s": float(observed_peak),
                 "model_peak_m3s": model_peak,
                 "absolute_error_m3s": abs(model_peak - float(observed_peak)),
-                "absolute_percent_error": abs(model_peak - float(observed_peak))
-                / max(float(observed_peak), 1.0),
+                "absolute_percent_error": abs(model_peak - float(observed_peak)) / max(float(observed_peak), 1.0),
             }
         )
     return rows
@@ -121,8 +120,7 @@ def validate_event_catalog(
             row["event_id"] = event_id
         peak_rows.extend(event_peak_rows)
         mean_peak_ape = (
-            sum(row["absolute_percent_error"] for row in event_peak_rows)
-            / len(event_peak_rows)
+            sum(row["absolute_percent_error"] for row in event_peak_rows) / len(event_peak_rows)
             if event_peak_rows
             else None
         )

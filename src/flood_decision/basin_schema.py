@@ -8,7 +8,6 @@ import pandas as pd
 from flood_decision.data_io import load_json, save_json, save_river_network
 from flood_decision.domain import CatchmentNode, Reservoir, RiverNetwork
 
-
 LIST_SEPARATOR = ";"
 
 
@@ -19,11 +18,7 @@ def _is_missing(value: object) -> bool:
 def _split_list(value: object) -> tuple[str, ...]:
     if _is_missing(value):
         return ()
-    return tuple(
-        item.strip()
-        for item in str(value).split(LIST_SEPARATOR)
-        if item and item.strip()
-    )
+    return tuple(item.strip() for item in str(value).split(LIST_SEPARATOR) if item and item.strip())
 
 
 def _float(row: pd.Series, column: str, default: float = 0.0) -> float:
@@ -92,9 +87,7 @@ def build_network_from_csv(
         required_reservoir = {"id", "name", "node_id", "flood_storage_mcm"}
         missing_reservoir = required_reservoir.difference(reservoirs_df.columns)
         if missing_reservoir:
-            raise ValueError(
-                f"Missing required reservoir columns: {sorted(missing_reservoir)}"
-            )
+            raise ValueError(f"Missing required reservoir columns: {sorted(missing_reservoir)}")
         for _, row in reservoirs_df.iterrows():
             reservoirs.append(
                 Reservoir(
@@ -105,8 +98,7 @@ def build_network_from_csv(
                     initial_fill_fraction=_float(row, "initial_fill_fraction", 0.0),
                     max_release_m3s=(
                         _float(row, "max_release_m3s")
-                        if not _is_missing(row.get("max_release_m3s"))
-                        and str(row.get("max_release_m3s")).strip() != ""
+                        if not _is_missing(row.get("max_release_m3s")) and str(row.get("max_release_m3s")).strip() != ""
                         else None
                     ),
                     source_note=str(row.get("source_note", "csv import")),

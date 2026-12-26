@@ -10,18 +10,11 @@ from urllib.request import Request, urlopen
 
 import pandas as pd
 
-
 IMGW_BASE = "https://danepubliczne.imgw.pl"
-IMGW_HYDRO_DAILY_URL = (
-    IMGW_BASE
-    + "/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/dobowe/{year}/codz_{year}.zip"
-)
-IMGW_HYDRO_STATIONS_URL = (
-    IMGW_BASE + "/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/lista_stacji_hydro.csv"
-)
+IMGW_HYDRO_DAILY_URL = IMGW_BASE + "/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/dobowe/{year}/codz_{year}.zip"
+IMGW_HYDRO_STATIONS_URL = IMGW_BASE + "/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/lista_stacji_hydro.csv"
 IMGW_DAILY_PRECIP_URL = (
-    IMGW_BASE
-    + "/data/dane_pomiarowo_obserwacyjne/dane_meteorologiczne/dobowe/opad/{year}/{year}_{month:02d}_o.zip"
+    IMGW_BASE + "/data/dane_pomiarowo_obserwacyjne/dane_meteorologiczne/dobowe/opad/{year}/{year}_{month:02d}_o.zip"
 )
 IMGW_CURRENT_HYDRO_API = IMGW_BASE + "/api/data/hydro/"
 
@@ -169,9 +162,7 @@ def fetch_current_hydro() -> pd.DataFrame:
 
 def _fold_text(value: object) -> str:
     text = str(value).casefold().replace("ł", "l").replace("Ł", "l")
-    return "".join(
-        char for char in unicodedata.normalize("NFKD", text) if not unicodedata.combining(char)
-    )
+    return "".join(char for char in unicodedata.normalize("NFKD", text) if not unicodedata.combining(char))
 
 
 def filter_by_river(df: pd.DataFrame, river_contains: str) -> pd.DataFrame:
@@ -186,5 +177,6 @@ def source_notes() -> dict[str, str]:
         "daily hydrology archive": IMGW_HYDRO_DAILY_URL,
         "daily precipitation archive": IMGW_DAILY_PRECIP_URL,
         "use_in_model": "ground-observed hydrology/meteo reference for calibration and validation",
-        "required_credit": "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+        "required_credit": "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej"
+        " – Państwowy Instytut Badawczy",
     }

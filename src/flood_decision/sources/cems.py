@@ -13,9 +13,7 @@ def _match_rows(summary: pd.DataFrame, mapping_row: pd.Series) -> pd.DataFrame:
     aoi_name = str(mapping_row.get("aoi_name", "")).strip().casefold()
     if not aoi_name:
         return summary.iloc[0:0]
-    return summary[
-        summary["aoi_name"].astype(str).str.casefold().str.contains(aoi_name, regex=False)
-    ]
+    return summary[summary["aoi_name"].astype(str).str.casefold().str.contains(aoi_name, regex=False)]
 
 
 def build_flood_evidence_from_cems_summary(
@@ -81,9 +79,7 @@ def build_flood_evidence_from_cems_summary(
     max_population = max(evidence["max_affected_population"].max(), 1.0)
     evidence["evidence_score"] = evidence.apply(
         lambda row: clamp(
-            0.65
-            * max(row["max_flooded_area_ha"], row["max_flood_extent_ha"])
-            / max_area
+            0.65 * max(row["max_flooded_area_ha"], row["max_flood_extent_ha"]) / max_area
             + 0.35 * row["max_affected_population"] / max_population,
             0.0,
             1.0,

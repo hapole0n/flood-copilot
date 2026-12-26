@@ -1,18 +1,45 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
-name = "flood-decision"
-version = "0.1.0"
-description = "Hackathon MVP for satellite-assisted retention investment prioritization."
-requires-python = ">=3.10"
-dependencies = [
-  "numpy",
-  "pandas",
-  "openpyxl",
-  "xarray",
-  "cfgrib",
-  "cdsapi",
-  "asf-search",
+name = "flood-copilot"
+version = "1.0.0"
+description = "Which place on a river should get new flood storage first: Storm Boris on the Nysa Klodzka, September 2024. A prototype, not a warning system."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Oleh Kropyva", email = "github@kropyva.com" },
+  { name = "Ihor Paukov" },
+  { name = "Dmytro Verheles" },
+  { name = "Vladyslav Mytrofanov" },
 ]
+dependencies = ["numpy>=1.26", "pandas>=2.2"]
+
+[project.optional-dependencies]
+grib = ["xarray>=2024.6", "cfgrib>=0.9.14"]
+download = ["cdsapi>=0.7"]
+films = ["matplotlib>=3.9", "pillow>=10.4"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+flood-copilot = "flood_decision.app:main"
+
+[project.urls]
+Repository = "https://github.com/hapole0n/flood-copilot"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/flood_decision"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

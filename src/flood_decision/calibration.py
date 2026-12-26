@@ -69,9 +69,7 @@ def read_flood_evidence(path: str | Path) -> dict[str, dict[str, float]]:
         out[node_id] = {
             "max_flooded_area_ha": float(row.get("max_flooded_area_ha", 0) or 0),
             "max_flood_extent_ha": float(row.get("max_flood_extent_ha", 0) or 0),
-            "max_affected_population": float(
-                row.get("max_affected_population", 0) or 0
-            ),
+            "max_affected_population": float(row.get("max_affected_population", 0) or 0),
             "evidence_score": float(row.get("evidence_score", 0) or 0),
         }
     return out
@@ -139,9 +137,7 @@ def calibrate_network(
         ).items():
             targets.setdefault(node_id, target)
 
-    flood_evidence = (
-        read_flood_evidence(flood_evidence_csv) if flood_evidence_csv else {}
-    )
+    flood_evidence = read_flood_evidence(flood_evidence_csv) if flood_evidence_csv else {}
     vulnerability_multipliers = _evidence_multipliers(flood_evidence)
 
     new_nodes = {}

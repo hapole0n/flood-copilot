@@ -7,7 +7,6 @@ from urllib.request import Request, urlopen
 
 import pandas as pd
 
-
 OPEN_METEO_ARCHIVE_API = "https://archive-api.open-meteo.com/v1/archive"
 OPEN_METEO_DOCS = "https://open-meteo.com/en/docs/historical-weather-api"
 
@@ -120,5 +119,6 @@ def source_notes() -> dict[str, str]:
     return {
         "Open-Meteo historical API": OPEN_METEO_DOCS,
         "use_in_model": "no-auth ERA5-like precipitation and soil moisture forcing for hackathon prototyping",
-        "caveat": "Use official Copernicus CDS/EWDS downloads for final authoritative Copernicus forcing if credentials are available.",
+        "caveat": "Use official Copernicus CDS/EWDS downloads for final "
+        "authoritative Copernicus forcing if credentials are available.",
     }

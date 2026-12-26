@@ -1,11 +1,11 @@
 """The storm hour by hour: rain, runoff, flood wave, reservoirs.
 
-The model of the hackathon knew one number per river reach, the peak, and a new reservoir simply capped that peak. Here water has
-a volume. What a reservoir holds back has to fit into it and comes out again later, so the balance closes and small storage cannot
-stop a large flood.
+The model of the hackathon knew one number per river reach, the peak, and a new reservoir simply capped that peak. Here
+water has a volume. What a reservoir holds back has to fit into it and comes out again later, so the balance closes and
+small storage cannot stop a large flood.
 
-All functions work on arrays whose last axis is time in steps of one hour. Every other axis is free, which lets the uncertainty
-analysis run hundreds of variants at once.
+All functions work on arrays whose last axis is time in steps of one hour. Every other axis is free, which lets the
+uncertainty analysis run hundreds of variants at once.
 """
 
 from __future__ import annotations
@@ -99,10 +99,12 @@ def muskingum(inflow: np.ndarray, length_km: float, parameters: RoutingParameter
     return flow
 
 
-def hold_back(inflow: np.ndarray, storage_mcm: np.ndarray | float, release_m3s: np.ndarray | float) -> tuple[np.ndarray, np.ndarray]:
+def hold_back(
+    inflow: np.ndarray, storage_mcm: np.ndarray | float, release_m3s: np.ndarray | float
+) -> tuple[np.ndarray, np.ndarray]:
     """A reservoir that lets `release_m3s` through, keeps the rest until it is full and then spills.
 
-    Returns outflow in m3/s and stored water in million m3. Nothing is lost: inflow minus outflow is the change of the storage.
+    Returns outflow in m3/s and stored water in million m3. Inflow minus outflow is the change of the storage.
     """
     capacity = np.asarray(storage_mcm, float) * 1e6
     release = np.asarray(release_m3s, float)
@@ -123,8 +125,8 @@ def hold_back(inflow: np.ndarray, storage_mcm: np.ndarray | float, release_m3s: 
 def best_release(inflow: np.ndarray, storage_mcm: np.ndarray | float, steps: int = 40) -> np.ndarray:
     """Lowest constant release for which the water above it still fits into the storage.
 
-    This is the best that any operator could do with one fixed setting, and it needs the whole flood to be known in advance.
-    The result is therefore an upper limit of the effect of the storage.
+    This is the best that any operator could do with one fixed setting, and it needs the whole flood to be known in
+    advance. The result is therefore an upper limit of the effect of the storage.
     """
     capacity = np.asarray(storage_mcm, float) * 1e6
     shape = np.broadcast_shapes(inflow.shape[:-1], capacity.shape)
@@ -138,8 +140,10 @@ def best_release(inflow: np.ndarray, storage_mcm: np.ndarray | float, steps: int
     return high
 
 
-def local_inflow(network: RiverNetwork, rain: Mapping[str, np.ndarray], saturation: Mapping[str, float], runoff_scale=1.0) -> dict[str, np.ndarray]:
-    """Runoff of the land beside every reach in m3/s. `runoff_scale` multiplies the volume, one number for the whole basin."""
+def local_inflow(
+    network: RiverNetwork, rain: Mapping[str, np.ndarray], saturation: Mapping[str, float], runoff_scale=1.0
+) -> dict[str, np.ndarray]:
+    """Runoff of the land beside every reach in m3/s. `runoff_scale` multiplies all volumes."""
     flows = {}
     for node_id, node in network.nodes.items():
         base = effective_base_curve_number(
@@ -165,8 +169,8 @@ def route(
 ) -> dict[str, NodeFlow]:
     """Carries the flood from the springs to the mouth.
 
-    `new_storage` gives million m3 of additional storage per reach, operated with `best_release`. `upstream` holds results that a
-    change further down cannot touch; they are taken over instead of being calculated again.
+    `new_storage` gives million m3 of additional storage per reach, operated with `best_release`. `upstream` holds
+    results that a change further down cannot touch; they are taken over instead of being calculated again.
     """
     parameters = parameters or RoutingParameters()
     new_storage = new_storage or {}

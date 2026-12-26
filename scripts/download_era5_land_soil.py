@@ -3,9 +3,8 @@ from __future__ import annotations
 
 import argparse
 import csv
-from pathlib import Path
 import zipfile
-
+from pathlib import Path
 
 DEFAULT_VARIABLES = (
     "total_precipitation",
@@ -21,8 +20,7 @@ def _load_cdsapi():
         import cdsapi
     except ModuleNotFoundError as exc:
         raise SystemExit(
-            "Missing dependency: cdsapi. Install it in your active venv with "
-            "`python -m pip install cdsapi`."
+            "Missing dependency: cdsapi. Install it in your active venv with `python -m pip install cdsapi`."
         ) from exc
     return cdsapi
 
@@ -63,9 +61,7 @@ def _zip_has_csv(path: Path) -> bool:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description="Download CDS ERA5-Land time-series ZIPs for every model node."
-    )
+    parser = argparse.ArgumentParser(description="Download CDS ERA5-Land time-series ZIPs for every model node.")
     parser.add_argument(
         "--coordinates-csv",
         type=Path,

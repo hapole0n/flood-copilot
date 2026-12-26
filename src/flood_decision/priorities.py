@@ -60,8 +60,10 @@ class Place:
         return (self.risk_before - self.risk_after) / self.cost_m_eur
 
 
-def risk_points(network: RiverNetwork, flows: dict[str, NodeFlow], storm: Storm, errors: Errors, hours: float = 120.0) -> np.ndarray:
-    """Risk from 0 to 100 for every variant and reach, with the weights of the hackathon and the flows of the hourly model."""
+def risk_points(
+    network: RiverNetwork, flows: dict[str, NodeFlow], storm: Storm, errors: Errors, hours: float = 120.0
+) -> np.ndarray:
+    """Risk from 0 to 100 for every variant and reach, with the weights of the hackathon and hourly flows."""
     nodes = list(network.nodes.values())
     peak = np.stack([flows[n.id].outflow.max(axis=-1) for n in nodes], axis=-1)
     volume = np.stack([flows[n.id].outflow.sum(axis=-1) for n in nodes], axis=-1) * SECONDS / 1e6
@@ -136,7 +138,9 @@ def first_place_share(places: list[Place], size: float) -> dict[str, float]:
     return {place.node_id: float(np.mean(winner == i)) for i, place in enumerate(same)}
 
 
-def robustness(network: RiverNetwork, storm: Storm, fraction: float, *, variants: int = 1000, seed: int = 2024, size: float = 10.0) -> dict[str, float]:
+def robustness(
+    network: RiverNetwork, storm: Storm, fraction: float, *, variants: int = 1000, seed: int = 2024, size: float = 10.0
+) -> dict[str, float]:
     """Share of first places when every input of every reach is wrong by up to `fraction`."""
     errors = Errors.draw(fraction, variants, len(network.nodes), seed)
     return first_place_share(rank_places(network, storm, sizes=(size,), errors=errors), size)
@@ -148,8 +152,14 @@ def break_even(network: RiverNetwork, storm: Storm, node_id: str, *, size: float
 
     def still_first(factor: float) -> bool:
         node = network.nodes[node_id]
-        changed = replace(node, exposure_population=node.exposure_population * factor, exposure_asset_m_eur=node.exposure_asset_m_eur * factor)
-        share = first_place_share(rank_places(replace(network, nodes={**network.nodes, node_id: changed}), storm, sizes=(size,)), size)
+        changed = replace(
+            node,
+            exposure_population=node.exposure_population * factor,
+            exposure_asset_m_eur=node.exposure_asset_m_eur * factor,
+        )
+        share = first_place_share(
+            rank_places(replace(network, nodes={**network.nodes, node_id: changed}), storm, sizes=(size,)), size
+        )
         return share[node_id] == 1.0
 
     if still_first(0.0):
