@@ -13,7 +13,8 @@
 Pieniędzy wystarczy na jeden nowy zbiornik przeciwpowodziowy na rzece. Które miejsce zbadać najpierw? Flood copilot
 odtwarza godzina po godzinie niż Boris (wrzesień 2024) na Nysie Kłodzkiej, wstawia nową retencję w każde możliwe miejsce
 i układa je według tego, ile modelowanego ryzyka usuwa milion euro. Przy 10 mln m³ pierwszy jest **Kamieniec Ząbkowicki:
-o 11 % mniej modelowanego ryzyka na całej rzece**. Gdy każda dana wejściowa myli się nawet o 20 %, zostaje pierwszy w 73
+o 11 % mniej modelowanego ryzyka na całej rzece**. Gdy sześć danych (deszcz, próg, ludzie, majątek,
+wrażliwość, koszt) myli się każda nawet o 20 %, zostaje pierwszy w 73
 próbach na 100.
 
 W modelu płynie za mało wody: największy przepływ dobowy jest **o 23 do 36 % niższy niż na czterech wodowskazach** na tej rzece.

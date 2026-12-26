@@ -13,7 +13,8 @@
 There is money for one new flood reservoir on a river. Where should it be examined first? Flood copilot replays Storm Boris
 (September 2024) on the Nysa Kłodzka hour by hour, puts new storage at each possible place and ranks the places by the
 modelled risk that one million euro removes. With 10 million m³ the first place is **Kamieniec Ząbkowicki: 11 % less
-modelled risk on the whole river**. When every input is wrong by up to 20 %, it stays first in 73 of 100 trials.
+modelled risk on the whole river**. When six inputs (rain, threshold, people, assets,
+vulnerability, cost) are each wrong by up to 20 %, it stays first in 73 of 100 trials.
 
 The model carries too little water: its highest daily flow is **23 to 36 % lower than at the four gauges** on the river.
 
