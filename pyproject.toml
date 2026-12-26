@@ -8,7 +8,6 @@ version = "1.0.0"
 description = "Which place on a river should get new flood storage first: Storm Boris on the Nysa Klodzka, September 2024. A prototype, not a warning system."
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
 license-files = ["LICENSE"]
 authors = [
   { name = "Oleh Kropyva", email = "github@kropyva.com" },
