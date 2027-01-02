@@ -187,7 +187,7 @@ quotes me, the [faculty](https://weii.pollub.pl/aktualnosci/cassini-hackathons-s
 
 **Team Irrigator:** Oleh Kropyva (leader), Ihor Paukov, Dmytro Verheles, Vladyslav Mytrofanov. The code of the hackathon was
 committed by Dmytro (`dtecx`), the original is [dtecx/retention-investment-prioritizer](https://github.com/dtecx/retention-investment-prioritizer).
-Dmytro and I finished the project and presented it to the jury. The hourly model, the trials, the page, the tests and this
+Dmytro and I finished the project and presented it to the jury. My part was the map, the data, code, the slides and the film. The hourly model, the trials, the page, the tests and this
 text are mine and were written in December 2026.
 
 **History.** The three commits of April 2026 keep their author and their dates. Working notes, data of the water company

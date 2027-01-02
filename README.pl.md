@@ -191,7 +191,7 @@ cytuje moją wypowiedź, a [wydział](https://weii.pollub.pl/aktualnosci/cassini
 
 **Zespół Irrigator:** Oleh Kropyva (lider), Ihor Paukov, Dmytro Verheles, Vladyslav Mytrofanov. Kod z hackathonu zapisał w gicie
 Dmytro (`dtecx`), oryginał to [dtecx/retention-investment-prioritizer](https://github.com/dtecx/retention-investment-prioritizer).
-Dmytro i ja dokończyliśmy projekt i przedstawiliśmy go jury. Model godzinowy, próby z błędami, strona, testy i ten tekst są
+Dmytro i ja dokończyliśmy projekt i przedstawiliśmy go jury. Moja część to mapa, dane, kod, prezentacja i film. Model godzinowy, próby z błędami, strona, testy i ten tekst są
 moje, powstały w grudniu 2026.
 
 **Historia.** Trzy commity z kwietnia 2026 zachowały autora i daty. Usunąłem z nich notatki robocze, dane przedsiębiorstwa
